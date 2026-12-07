@@ -1,0 +1,78 @@
+// Nav menu, footer, first-visit guide, toasts, and the zoom page transition.
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link, NavLink, useLocation, type Location } from 'react-router-dom';
+import Icon from './Icon';
+import { CONFIG } from '../config';
+import { actions, useStore, useToasts } from '../lib/store';
+import { reduced } from '../lib/motion';
+import { LangToggle } from './Voice';
+
+export const NAV = [
+  { to: '/', label: 'Home' }, { to: '/app', label: 'Try it' }, { to: '/saved', label: 'Saved' }, { to: '/how', label: 'How it works' }, { to: '/qr', label: 'QR' },
+];
+
+export function Logo() { return <Link to="/" className="logo"><span className="logo-mark"><Icon n="sparkle" s={18} /></span>{CONFIG.name}</Link>; }
+
+export function Nav() {
+  const user = useStore((s) => s.user); const [open, setOpen] = useState(false); const [solid, setSolid] = useState(false); const loc = useLocation();
+  useEffect(() => setOpen(false), [loc.pathname]);
+  useEffect(() => { const on = () => setSolid(scrollY > 40); on(); addEventListener('scroll', on, { passive: true }); return () => removeEventListener('scroll', on); }, []);
+  const over = loc.pathname === '/' && !solid; // transparent over the drone video
+  return <header className={`nav ${over ? 'over' : 'solid'} ${open ? 'open' : ''}`}>
+    <div className="container nav-in">
+      <Logo />
+      <nav className="nav-links" aria-label="Main">{NAV.map((n) => <NavLink key={n.to} to={n.to} end={n.to === '/'}>{n.label}</NavLink>)}</nav>
+      <div className="nav-cta">
+        <LangToggle />
+        <button className="btn ghost sm" onClick={() => window.dispatchEvent(new Event('open-guide'))} aria-label="How it works"><Icon n="help" s={16} /></button>
+        {user ? <button className="btn ghost sm" onClick={actions.logout} title="Sign out"><Icon n="user" s={16} />{user.name}</button>
+          : <Link className="btn sm" to="/login?guest=1&next=%2Fapp%3Fdemo%3D1"><Icon n="play" s={14} />Live demo</Link>}
+        <button className="btn ghost sm burger" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}><Icon n={open ? 'x' : 'menu'} /></button>
+      </div>
+    </div>
+  </header>;
+}
+
+export function Footer() {
+  return <footer className="footer"><div className="container footer-in">
+    <div><Logo /><p className="small muted">{CONFIG.footerNote}</p></div>
+    <nav className="footer-links">{NAV.map((n) => <Link key={n.to} to={n.to}>{n.label}</Link>)}<Link to="/login">Sign in</Link></nav>
+  </div></footer>;
+}
+
+/** First-visit "How it works" walkthrough. Re-open any time with window.dispatchEvent(new Event('open-guide')). */
+export function Guide() {
+  const [open, setOpen] = useState(() => !localStorage.getItem('pwf-guide')); const [i, setI] = useState(0);
+  useEffect(() => { const on = () => { setI(0); setOpen(true); }; addEventListener('open-guide', on); return () => removeEventListener('open-guide', on); }, []);
+  if (!open) return null;
+  const close = () => { localStorage.setItem('pwf-guide', '1'); setOpen(false); };
+  const s = CONFIG.steps[i]; const last = i === CONFIG.steps.length - 1;
+  return <div className="modal-bg" onClick={close}><div className="modal" role="dialog" aria-modal="true" aria-labelledby="g-t" onClick={(e) => e.stopPropagation()}>
+    <span className="eyebrow">How it works · {i + 1}/{CONFIG.steps.length}</span>
+    <div key={i} className="guide-step"><span className="guide-num">{i + 1}</span><h3 id="g-t">{s.title}</h3><p>{s.text}</p></div>
+    <div className="dots">{CONFIG.steps.map((_, k) => <i key={k} className={k === i ? 'on' : ''} />)}</div>
+    <div className="row end"><button className="btn ghost" onClick={close}>Skip</button>
+      {last ? <Link className="btn" to="/login?guest=1&next=%2Fapp%3Fdemo%3D1" onClick={close}><Icon n="play" s={14} />Try the live demo</Link>
+        : <button className="btn" onClick={() => setI(i + 1)}>Next<Icon n="arrow" s={16} /></button>}
+    </div>
+  </div></div>;
+}
+
+export function Toasts() { const t = useToasts(); return <div className="toasts" aria-live="polite">{t.map((x) => <div key={x.id} className="toast">{x.text}</div>)}</div>; }
+
+/**
+ * Zoom page transition. On navigation the old page zooms out and fades (OUT_MS), then the new page
+ * zooms in, and its contents float in one after another (staggered by motion.ts reveals).
+ */
+const OUT_MS = 380;
+export function ZoomRoutes({ children }: { children: (loc: Location) => ReactNode }) {
+  const loc = useLocation(); const [shown, setShown] = useState(loc); const [phase, setPhase] = useState<'in' | 'out'>('in');
+  useEffect(() => {
+    if (loc.pathname === shown.pathname) { setShown(loc); return; }
+    if (reduced()) { setShown(loc); scrollTo(0, 0); return; }
+    setPhase('out');
+    const t = setTimeout(() => { setShown(loc); setPhase('in'); scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); }, OUT_MS);
+    return () => clearTimeout(t);
+  }, [loc]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <div key={shown.pathname} className={`zpage ${phase}`}>{children(shown)}</div>;
+}
