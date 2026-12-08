@@ -1,3 +1,4 @@
+import type React from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../components/Icon';
 import { DropTitle, RainSound } from '../components/HeroRain';
@@ -32,10 +33,13 @@ function HeroStory() {
   const L = useL(); const [ref, p] = useScrollProgress<HTMLElement>();
   const textOut = clamp(p / 0.22); const vid = clamp((p - 0.05) / 0.45);
   const card = (i: number) => clamp((p - (0.3 + i * 0.13)) / 0.16);
+  // Gentle mouse parallax: the scene drifts a few pixels against the pointer (desktop only).
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => { if (e.pointerType !== 'mouse') return; const el = e.currentTarget;
+    el.style.setProperty('--mx', String((e.clientX / innerWidth - 0.5).toFixed(3))); el.style.setProperty('--my', String((e.clientY / innerHeight - 0.5).toFixed(3))); };
   return <section ref={ref} className="hstory">
-    <div className="hstory-sticky">
+    <div className="hstory-sticky" onPointerMove={onMove}>
       <div className="hstory-media" style={{ transform: `scale(${1 + vid * 0.35})`, opacity: 1 - vid * 0.82 }}>
-        <LensHero clip={hero} />
+        <div className="hstory-par"><LensHero clip={hero} /></div>
       </div>
       <div className="hstory-tint" />
       <div className="container hero-in hstory-text" style={{ opacity: 1 - textOut, transform: `translateY(${-textOut * 60}px)`, pointerEvents: textOut > 0.6 ? 'none' : undefined }}>
