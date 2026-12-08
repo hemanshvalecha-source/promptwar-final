@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Footer, Guide, Nav, Toasts, ZoomRoutes } from './components/Shell';
+import Magnifier from './components/Magnifier';
 import { useAutoMotion } from './lib/motion';
 import { useStore } from './lib/store';
 import Home from './pages/Home';
@@ -55,6 +56,6 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>}</ZoomRoutes>
     </main>
-    <Footer /><Guide /><Toasts />
+    <Footer /><Guide /><Toasts /><Magnifier />
   </>;
 }

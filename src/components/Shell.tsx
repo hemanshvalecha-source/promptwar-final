@@ -1,3 +1,4 @@
+import { magnifier, magnifierSupported, useMagnifier } from './Magnifier';
 import { setRole, useRole, useSeen } from '../lib/roles';
 import { SAMPLES, useReports } from '../lib/reports';
 import { PhotoBand, bandFor } from './PhotoBand';
@@ -17,7 +18,7 @@ export const NAV = [
 export function Logo() { return <Link to="/" className="logo"><span className="logo-mark"><Icon n="sparkle" s={18} /></span>{CONFIG.name}</Link>; }
 
 export function Nav() {
-  const user = useStore((s) => s.user); const lang = useStore((s) => s.lang); const [open, setOpen] = useState(false); const [solid, setSolid] = useState(false); const loc = useLocation(); const role = useRole(); const seen = useSeen(); const myReps = useReports(); const unseen = [...myReps, ...SAMPLES].filter((r) => !seen.includes(r.id)).length;
+  const user = useStore((s) => s.user); const lang = useStore((s) => s.lang); const [open, setOpen] = useState(false); const [solid, setSolid] = useState(false); const loc = useLocation(); const role = useRole(); const mag = useMagnifier(); const seen = useSeen(); const myReps = useReports(); const unseen = [...myReps, ...SAMPLES].filter((r) => !seen.includes(r.id)).length;
   useEffect(() => setOpen(false), [loc.pathname]);
   useEffect(() => { const on = () => setSolid(scrollY > 40); on(); addEventListener('scroll', on, { passive: true }); return () => removeEventListener('scroll', on); }, []);
   const over = loc.pathname === '/' && !solid; // transparent over the drone video
@@ -27,6 +28,7 @@ export function Nav() {
       <nav className="nav-links" aria-label="Main">{NAV.map((n) => <NavLink key={n.to} to={n.to} end={n.to === '/'}>{lang === 'hi' ? n.hi : n.label}</NavLink>)}</nav>
       <div className="nav-cta">
         <LangToggle />
+        {magnifierSupported() && <button className={`btn ghost sm magbtn ${mag ? 'on' : ''}`} onClick={magnifier.toggle} aria-pressed={mag} title={lang === 'hi' ? 'मैग्निफ़ायर' : 'Magnifier lens'} aria-label="Magnifier">🔍</button>}
         <button className="btn ghost sm" onClick={() => window.dispatchEvent(new Event('open-guide'))} aria-label="How it works"><Icon n="help" s={16} /></button>
         {user ? <>{(role === 'officer' || role === 'admin') && <Link className="btn sm" to="/admin">{lang === 'hi' ? 'डैशबोर्ड' : 'Dashboard'}{unseen > 0 && <span className="nbadge">{unseen}</span>}</Link>}
           <button className="btn ghost sm" onClick={() => { actions.logout(); setRole(null); }} title={lang === 'hi' ? 'साइन आउट' : 'Sign out'}><Icon n="user" s={16} />{user.name}</button></>
