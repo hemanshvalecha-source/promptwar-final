@@ -10,7 +10,7 @@ import { reduced } from '../lib/motion';
 import { LangToggle } from './Voice';
 
 export const NAV = [
-  { to: '/', label: 'Home', hi: 'होम' }, { to: '/report', label: 'Report a Hazard', hi: 'खतरे की सूचना' }, { to: '/simulator', label: 'Flood Simulator', hi: 'बाढ़ सिम्युलेटर' }, { to: '/river', label: 'Follow the Water', hi: 'पानी का रास्ता' }, { to: '/compare', label: 'Compare Runs', hi: 'तुलना' }, { to: '/app', label: 'Ask AI', hi: 'AI से पूछें' },
+  { to: '/', label: 'Home', hi: 'होम' }, { to: '/report', label: 'Report', hi: 'सूचना' }, { to: '/simulator', label: 'Simulator', hi: 'सिम्युलेटर' }, { to: '/river', label: 'Follow the Water', hi: 'पानी का रास्ता' }, { to: '/compare', label: 'Compare', hi: 'तुलना' }, { to: '/city', label: '3D City', hi: '3D शहर' }, { to: '/live-map', label: 'Live Map', hi: 'लाइव नक्शा' }, { to: '/app', label: 'Ask AI', hi: 'AI से पूछें' },
 ];
 
 export function Logo() { return <Link to="/" className="logo"><span className="logo-mark"><Icon n="sparkle" s={18} /></span>{CONFIG.name}</Link>; }

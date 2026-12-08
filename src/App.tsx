@@ -9,6 +9,8 @@ import ReportPage from './pages/Report';
 import River from './pages/River';
 import Compare from './pages/Compare';
 import Admin from './pages/Admin';
+import City from './pages/City';
+import LiveMap from './pages/LiveMap';
 import { loadReports } from './lib/reports';
 import Try from './pages/Try';
 import ResultPage from './pages/ResultPage';
@@ -39,6 +41,8 @@ export default function App() {
         <Route path="/river" element={<River />} />
         <Route path="/compare" element={<Compare />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/city" element={<City />} />
+        <Route path="/live-map" element={<LiveMap />} />
         <Route path="/storm" element={<Navigate to="/simulator?demo=1" replace />} />
         <Route path="/app" element={<Try />} />
         <Route path="/result/:id" element={<ResultPage />} />

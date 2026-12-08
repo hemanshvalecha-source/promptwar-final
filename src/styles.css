@@ -393,3 +393,11 @@ body { background: linear-gradient(180deg, #FBF6EC, #F6EEDD) fixed }
 .admt { width: 100%; border-collapse: collapse; font-size: .88rem } .admt th, .admt td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top } .admt select { min-height: 38px; padding: 4px 8px }
 .hot { display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 10px; background: var(--tint); margin-top: 8px; text-decoration: none; color: inherit } .hot.bad { background: #FEE2E2; color: #991B1B }
 @media (max-width: 900px) { .adm { grid-template-columns: 1fr } .stats4 { grid-template-columns: 1fr 1fr } }
+.city-card { padding: 0; overflow: hidden } .city3d { position: relative; height: min(68vh, 620px); min-height: 380px; touch-action: none }
+.city3d canvas { display: block; width: 100%; height: 100% } .city3d.center-col { display: flex; align-items: center; justify-content: center; gap: 10px }
+.city-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden }
+.city-tag { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 .74rem var(--f-body); background: rgb(255 255 255 / .92); border-left: 4px solid; padding: 3px 8px; border-radius: 6px; box-shadow: 0 6px 16px -8px rgb(0 0 0 / .4) }
+.city-legend i { border-radius: 50% } .city-legend { margin: 12px 0 }
+.gmap { padding: 0; overflow: hidden } .gmap iframe { display: block; width: 100%; height: min(70vh, 640px); border: 0 }
+.nav-links a { font-size: .84rem } .nav-in { gap: 10px }
+@media (max-width: 1280px) { .nav-links a { font-size: .78rem; padding-left: 5px !important; padding-right: 5px !important } .logo { font-size: 1rem } }
