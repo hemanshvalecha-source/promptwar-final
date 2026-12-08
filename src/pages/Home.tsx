@@ -1,55 +1,78 @@
 import { Link } from 'react-router-dom';
-import DroneHero from '../components/DroneHero';
+import { DroneVideo } from '../components/DroneHero';
 import Icon from '../components/Icon';
-import { clipFor } from '../lib/droneClips';
+import Rain from '../components/Rain';
+import { DRONE_CLIPS } from '../lib/droneClips';
 import { useScrollProgress } from '../lib/motion';
+import { useL } from '../lib/lang';
 import { CONFIG } from '../config';
 
-const clip = clipFor(CONFIG.droneTopic, CONFIG.droneAlt);
-const alt = clipFor(CONFIG.droneTopic, CONFIG.droneAlt ? 0 : 1);
-const DEMO = '/login?guest=1&next=%2Fapp%3Fdemo%3D1';
+// Hero: Pexels "Aerial View of Kerala Flooded Fields in Monsoon" by OvO Films (credited on the video). 540p + 720p only.
+const kerala = DRONE_CLIPS.water[1];
+const hero = { ...kerala, sources: kerala.sources.slice(0, 2) };
+const STORY_PHOTOS = [DRONE_CLIPS.disaster[0], DRONE_CLIPS.traffic[0], DRONE_CLIPS.water[0]];
+const STORY_HI = [
+  { kicker: 'बारिश', title: 'शहर पर आसमान खुल जाता है।', text: 'कुछ घंटों की तेज़ मानसूनी बारिश, ऐसी छतों और सड़कों पर जो पानी सोख नहीं पातीं।' },
+  { kicker: 'सड़क', title: 'एक बंद नाली तय करती है कौन डूबेगा।', text: 'एक नाली में पॉलीथीन और मिट्टी पूरी गली के घरों में पानी भर सकती है।' },
+  { kicker: 'नदी', title: 'हर बूँद कहीं न कहीं पहुँचती है।', text: 'नालियाँ नालों में जाती हैं, और नाले नर्मदा में।' },
+];
+const mobile = () => typeof innerWidth !== 'undefined' && innerWidth < 760;
+const clamp = (x: number) => Math.min(1, Math.max(0, x));
 
-/** Sticky scroll story: CSS position:sticky + scroll progress (no GSAP pin). */
-function Story() {
-  const [ref, p] = useScrollProgress<HTMLElement>(); const n = CONFIG.story.length; const idx = Math.min(n - 1, Math.floor(p * n));
-  const photos = [clip.poster, alt.poster, clip.poster];
-  return <section ref={ref} className="story" style={{ height: `${n * 100 + 40}vh` }}>
-    <div className="story-sticky">
-      <div className="story-media">{CONFIG.story.map((_, i) => <img key={i} src={photos[i % photos.length]} alt="" className={i === idx ? 'on' : ''} style={{ transform: `scale(${1.12 - p * 0.1})` }} />)}<div className="story-shade" /></div>
-      <div className="container story-text">
-        {CONFIG.story.map((s, i) => <div key={i} className={`story-slide ${i === idx ? 'on' : i < idx ? 'past' : ''}`} aria-hidden={i !== idx}>
-          <span className="eyebrow light">{s.kicker}</span><h2>{s.title}</h2><p>{s.text}</p>
-        </div>)}
-        <div className="story-bar"><i style={{ transform: `scaleX(${p})` }} /></div>
+/** Sticky hero: the drone video zooms and fades as you scroll, and the Rain → Street → River cards float in. */
+function HeroStory() {
+  const L = useL(); const [ref, p] = useScrollProgress<HTMLElement>();
+  const textOut = clamp(p / 0.22); const vid = clamp((p - 0.05) / 0.45);
+  const card = (i: number) => clamp((p - (0.3 + i * 0.13)) / 0.16);
+  return <section ref={ref} className="hstory">
+    <div className="hstory-sticky">
+      <div className="hstory-media" style={{ transform: `scale(${1 + vid * 0.35})`, opacity: 1 - vid * 0.82 }}>
+        <DroneVideo clip={hero} still={mobile()} />
       </div>
+      <div className="hstory-tint" />
+      <Rain intensity={38} color="rgba(3, 105, 161, .28)" className="soft" />
+      <div className="container hero-in hstory-text" style={{ opacity: 1 - textOut, transform: `translateY(${-textOut * 60}px)`, pointerEvents: textOut > 0.6 ? 'none' : undefined }}>
+        <span className="simtag"><i />{L('Simulation · sample data', 'सिमुलेशन · नमूना डेटा')}</span>
+        <h1 className="hero-title">{CONFIG.taglineHi}</h1>
+        <p className="hero-en">{CONFIG.tagline}</p>
+        <p className="hero-sub">{L(CONFIG.heroSub, CONFIG.heroSubHi)}</p>
+        <div className="row">
+          <Link className="btn lg" to="/storm?demo=1"><Icon n="play" s={16} />{L('Start the storm', 'बारिश शुरू करें')}</Link>
+          <Link className="btn lg ghost-dark" to="/river">{L('Follow the Water', 'पानी के पीछे चलें')}<Icon n="arrow" s={16} /></Link>
+        </div>
+      </div>
+      <div className="container hstory-cards" aria-hidden={p < 0.3}>
+        {CONFIG.story.map((s0, i) => { const s = L('en', 'hi') === 'hi' ? STORY_HI[i] : s0; const k = card(i); const ph = STORY_PHOTOS[i];
+          return <article key={i} className="scard" style={{ opacity: k, transform: `translateY(${(1 - k) * 70}px) scale(${0.92 + k * 0.08})` }}>
+            <div className="scard-img"><img src={ph.poster} alt={ph.alt} loading="lazy" /><span className="scard-step">{i + 1}</span></div>
+            <div className="scard-body"><span className="eyebrow">{s.kicker}</span><h3>{s.title}</h3><p className="muted">{s.text}</p></div>
+            <a className="scard-credit" href={ph.credit.href} target="_blank" rel="noreferrer">{ph.credit.text}</a>
+          </article>; })}
+      </div>
+      <div className="hstory-hint" style={{ opacity: 1 - clamp(p / 0.1) }}><span />{L('Scroll', 'नीचे स्क्रॉल करें')}</div>
     </div>
   </section>;
 }
 
 export default function Home() {
+  const L = useL();
   return <>
-    <DroneHero clip={clip}>
-      <div className="container hero-in">
-        <span className="eyebrow light">{CONFIG.city ? `Made in ${CONFIG.city}` : 'PromptWar 2026'}</span>
-        <h1 className="hero-title">{CONFIG.tagline}</h1>
-        <p className="hero-sub">{CONFIG.heroSub}</p>
-        <div className="row"><Link className="btn lg white" to={DEMO}><Icon n="play" s={16} />Live demo</Link><Link className="btn lg glass" to="/how">How it works<Icon n="arrow" s={16} /></Link></div>
-      </div>
-    </DroneHero>
-
+    <HeroStory />
     <section className="section"><div className="container">
-      <span className="eyebrow">How it works</span><h2>Four steps. Under a minute.</h2>
-      <div className="grid g4">{CONFIG.steps.map((s, i) => <div key={i} className="card step"><span className="num">{i + 1}</span><h3>{s.title}</h3><p className="muted">{s.text}</p></div>)}</div>
+      <span className="eyebrow">{L('How it works', 'कैसे काम करता है')}</span><h2>{L('Four steps, about two minutes.', 'चार कदम, लगभग दो मिनट।')}</h2>
+      <div className="grid g4">{CONFIG.steps.map((s0, i) => { const s = L('en', 'hi') === 'hi' ? s0.hi : s0;
+        return <div key={i} className="card step"><span className="num">{i + 1}</span><h3>{s.title}</h3><p className="muted">{s.text}</p></div>; })}</div>
     </div></section>
 
-    <Story />
-
     <section className="section tinted"><div className="container split">
-      <div className="photo parallax"><img src={alt.poster} alt={alt.alt} loading="lazy" /></div>
-      <div><span className="eyebrow">Try it now</span><h2>See it work on a real question.</h2>
-        <p className="lead">No sign-up. One tap opens a guest demo with sample questions ready to go.</p>
-        <div className="chip-row">{CONFIG.samples.map((s) => <Link key={s} className="chip" to={`/login?guest=1&next=${encodeURIComponent('/app?q=' + encodeURIComponent(s))}`}>{s}</Link>)}</div>
-        <Link className="btn lg" to={DEMO}><Icon n="sparkle" />Start the live demo</Link>
+      <div className="photo parallax"><img src={DRONE_CLIPS.water[0].poster} alt={DRONE_CLIPS.water[0].alt} loading="lazy" /></div>
+      <div><span className="eyebrow">{L('Sadak se paani toh nikal gaya…', 'सड़क से पानी तो निकल गया…')}</span>
+        <h2>{L('…par gaya kahaan?', '…पर गया कहाँ?')}</h2>
+        <p className="lead">{L('When a street drains, the water does not disappear. It travels through nalas toward the Narmada. Monsoon Shield shows both halves of the story: the street that floods, and the river that receives it.',
+          'जब सड़क से पानी निकलता है तो वह गायब नहीं होता। वह नालों से होकर नर्मदा की ओर जाता है। मानसून शील्ड दोनों हिस्से दिखाता है: डूबती सड़क, और वह नदी जहाँ पानी पहुँचता है।')}</p>
+        <div className="row"><Link className="btn lg" to="/storm?demo=1"><Icon n="play" s={16} />{L('Start the storm', 'बारिश शुरू करें')}</Link>
+          <Link className="btn lg soft" to="/river">{L('Follow the Water', 'पानी के पीछे चलें')}</Link></div>
+        <p className="tiny muted">{L('Photo: a river bridge from above (Yamuna, via Pexels), used for illustration.', 'फ़ोटो: ऊपर से नदी का पुल (यमुना, Pexels), केवल उदाहरण के लिए।')}</p>
       </div>
     </div></section>
   </>;

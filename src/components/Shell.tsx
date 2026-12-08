@@ -42,13 +42,13 @@ export function Footer() {
 
 /** First-visit "How it works" walkthrough. Re-open any time with window.dispatchEvent(new Event('open-guide')). */
 export function Guide() {
-  const [open, setOpen] = useState(() => !localStorage.getItem('pwf-guide')); const [i, setI] = useState(0);
+  const [open, setOpen] = useState(() => !localStorage.getItem('ms-guide')); const [i, setI] = useState(0);
   useEffect(() => { const on = () => { setI(0); setOpen(true); }; addEventListener('open-guide', on); return () => removeEventListener('open-guide', on); }, []);
   if (!open) return null;
-  const close = () => { localStorage.setItem('pwf-guide', '1'); setOpen(false); };
-  const s = CONFIG.steps[i]; const last = i === CONFIG.steps.length - 1;
+  const close = () => { localStorage.setItem('ms-guide', '1'); setOpen(false); };
+  const lang = useStore((x) => x.lang); const s0 = CONFIG.steps[i]; const s = lang === 'hi' ? s0.hi : s0; const last = i === CONFIG.steps.length - 1;
   return <div className="modal-bg" onClick={close}><div className="modal" role="dialog" aria-modal="true" aria-labelledby="g-t" onClick={(e) => e.stopPropagation()}>
-    <span className="eyebrow">How it works · {i + 1}/{CONFIG.steps.length}</span>
+    <span className="eyebrow">{lang === 'hi' ? 'कैसे काम करता है' : 'How it works'} · {i + 1}/{CONFIG.steps.length}</span>
     <div key={i} className="guide-step"><span className="guide-num">{i + 1}</span><h3 id="g-t">{s.title}</h3><p>{s.text}</p></div>
     <div className="dots">{CONFIG.steps.map((_, k) => <i key={k} className={k === i ? 'on' : ''} />)}</div>
     <div className="row end"><button className="btn ghost" onClick={close}>Skip</button>
