@@ -2,6 +2,7 @@
 // citizen-reported and unverified. Nothing is sent to the municipal corporation.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { STATUS_LIST, TEAM_FOR, useStatuses } from '../lib/roles';
 import JabalpurMap from '../components/JabalpurMap';
 import FloodMap, { LANDMARKS, MapLegend } from '../components/FloodMap';
 import Icon from '../components/Icon';
@@ -100,7 +101,8 @@ export default function ReportPage() {
         {tab === 'mine' && <div className="stack">{reports.length === 0 ? <div className="card pad"><p>{L('No reports yet on this device.', 'इस डिवाइस पर अभी कोई रिपोर्ट नहीं।')}</p><button className="btn" onClick={() => setSp({})}>{L('Report a hazard', 'खतरे की सूचना दें')}</button></div>
           : reports.map((r) => <div key={r.id} className={`card pad myrep ${active === r.id ? 'on' : ''}`}>
             {r.thumb && <img src={r.thumb} alt="" />}<div className="grow"><b>{r.ref}</b> · {L(cat(r.category)!.en, cat(r.category)!.hi)}<br /><span className="small muted">{timeOf(r.at)} · {place(r)}</span>
-              {r.text && <p className="small">{r.text}</p>}<span className="tiny pill">{L('Citizen-reported · Unverified', 'नागरिक रिपोर्ट · असत्यापित')}</span></div>
+              {r.text && <p className="small">{r.text}</p>}<span className="tiny pill">{L('Citizen-reported · Unverified', 'नागरिक रिपोर्ट · असत्यापित')}</span>
+              <CaseStatus id={r.id} category={r.category} /></div>
             <div className="stack"><button className="btn sm" onClick={() => setActive(r.id)}>{L('View pin', 'पिन देखें')}</button><button className="btn sm ghost" onClick={() => { deleteReport(r.id); toast(L('Report deleted', 'रिपोर्ट हटाई गई')); }}><Icon n="trash" s={14} />{L('Delete', 'हटाएँ')}</button></div>
           </div>)}</div>}
       </div>
@@ -112,4 +114,12 @@ export default function ReportPage() {
       </aside>
     </div>
   </div></div>;
+}
+
+/** What the citizen sees: status from the (demo) ward workflow and its history. */
+function CaseStatus({ id, category }: { id: string; category: string }) {
+  const L = useL(); const e = useStatuses()[id]; const S = STATUS_LIST.find((x) => x.id === (e?.status || 'received'))!; const team = TEAM_FOR[category] || TEAM_FOR.other;
+  return <div className="cstat"><span className="pill" style={{ background: S.color + '22', color: S.color }}>{L(S.en, S.hi)}</span> <span className="tiny muted">{L('Routed to', 'भेजा गया')}: {L(team.en, team.hi)}{e?.date ? ` · ${L('scheduled', 'तय')} ${e.date}` : ''}</span>
+    {e?.history?.length ? <ol className="timeline-list">{e.history.map((h, i) => <li key={i}><span className="tiny muted">{new Date(h.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })}</span> · {h.text}</li>)}</ol> : null}
+    <span className="tiny muted">{L('Demo workflow · not sent to JMC', 'डेमो वर्कफ़्लो · JMC को नहीं भेजा गया')}</span></div>;
 }
