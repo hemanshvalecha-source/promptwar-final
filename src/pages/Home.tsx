@@ -7,16 +7,24 @@ import { useScrollProgress } from '../lib/motion';
 import { useL } from '../lib/lang';
 import { CONFIG } from '../config';
 
-// Hero: Pexels "Aerial View of Kerala Flooded Fields in Monsoon" by OvO Films (credited on the video). 540p + 720p only.
-const kerala = DRONE_CLIPS.water[1];
-const hero = { ...kerala, sources: kerala.sources.slice(0, 2) };
+import type { DroneClip } from '../components/DroneHero';
+/** Pexels video 30372385 "Aerial View of River in Indian Monsoon" by Nitin Khajotia: drone flies forward along a
+ *  monsoon river through green fields. Pexels License (free to use); credited anyway. 540p + 720p only for speed. */
+const hero: DroneClip = {
+  sources: [
+    { width: 1152, src: 'https://videos.pexels.com/video-files/30372385/13017167_1152_540_24fps.mp4' },
+    { width: 1536, src: 'https://videos.pexels.com/video-files/30372385/13017168_1536_720_24fps.mp4' },
+  ],
+  poster: 'https://images.pexels.com/videos/30372385/clouds-dam-drone-video-hydro-electric-30372385.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1600&h=900',
+  credit: { text: 'Drone footage: Nitin Khajotia / Pexels', href: 'https://www.pexels.com/video/aerial-view-of-river-in-indian-monsoon-30372385/' },
+  alt: 'Drone flying along a wide monsoon river through green fields in India',
+};
 const STORY_PHOTOS = [DRONE_CLIPS.disaster[0], DRONE_CLIPS.traffic[0], DRONE_CLIPS.water[0]];
 const STORY_HI = [
   { kicker: 'बारिश', title: 'शहर पर आसमान खुल जाता है।', text: 'कुछ घंटों की तेज़ मानसूनी बारिश, ऐसी छतों और सड़कों पर जो पानी सोख नहीं पातीं।' },
   { kicker: 'सड़क', title: 'एक बंद नाली तय करती है कौन डूबेगा।', text: 'एक नाली में पॉलीथीन और मिट्टी पूरी गली के घरों में पानी भर सकती है।' },
   { kicker: 'नदी', title: 'हर बूँद कहीं न कहीं पहुँचती है।', text: 'नालियाँ नालों में जाती हैं, और नाले नर्मदा में।' },
 ];
-const mobile = () => typeof innerWidth !== 'undefined' && innerWidth < 760;
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 
 /** Sticky hero: the drone video zooms and fades as you scroll, and the Rain → Street → River cards float in. */
@@ -27,10 +35,10 @@ function HeroStory() {
   return <section ref={ref} className="hstory">
     <div className="hstory-sticky">
       <div className="hstory-media" style={{ transform: `scale(${1 + vid * 0.35})`, opacity: 1 - vid * 0.82 }}>
-        <DroneVideo clip={hero} still={mobile()} />
+        <DroneVideo clip={hero} />
       </div>
       <div className="hstory-tint" />
-      <Rain intensity={38} color="rgba(3, 105, 161, .28)" className="soft" />
+      <Rain intensity={38} color="rgba(13, 110, 90, .26)" className="soft" />
       <div className="container hero-in hstory-text" style={{ opacity: 1 - textOut, transform: `translateY(${-textOut * 60}px)`, pointerEvents: textOut > 0.6 ? 'none' : undefined }}>
         <span className="simtag"><i />{L('Simulation · sample data', 'सिमुलेशन · नमूना डेटा')}</span>
         <h1 className="hero-title">{CONFIG.taglineHi}</h1>
