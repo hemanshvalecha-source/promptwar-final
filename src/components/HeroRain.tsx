@@ -67,7 +67,7 @@ export function RainSound() {
     }
     const A = ac.current!; await A.resume(); const next = !on; gain.current!.gain.setTargetAtTime(next ? 0.32 : 0, A.currentTime, 0.4); setOn(next);
   };
-  return <button className={`btn sm ghost-dark sound ${on ? 'on' : ''}`} onClick={toggle} aria-pressed={on}><Icon n="volume" s={15} />{on ? 'Rain sound on' : 'Rain sound'}</button>;
+  return <button className={`sound-ico ${on ? 'on' : ''}`} onClick={toggle} aria-pressed={on} aria-label={on ? 'Turn rain sound off' : 'Play rain sound'} title={on ? 'Rain sound on' : 'Play rain sound'}><Icon n="volume" s={17} /></button>;
 }
 
 /** Headline whose words fall in like drops, one after another. */

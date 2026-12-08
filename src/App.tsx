@@ -4,6 +4,7 @@ import { Footer, Guide, Nav, Toasts, ZoomRoutes } from './components/Shell';
 import { useAutoMotion } from './lib/motion';
 import { useStore } from './lib/store';
 import Home from './pages/Home';
+import Storm from './pages/Storm';
 import Try from './pages/Try';
 import ResultPage from './pages/ResultPage';
 import Saved from './pages/Saved';
@@ -11,7 +12,8 @@ import How from './pages/How';
 import Login from './pages/Login';
 import QrPage from './pages/QrPage';
 
-function Need({ children }: { children: JSX.Element }) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function Need({ children }: { children: JSX.Element }) {
   const u = useStore((s) => s.user); const loc = useLocation();
   return u ? children : <Navigate to={`/login?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />;
 }
@@ -26,9 +28,10 @@ export default function App() {
     <main id="main">
       <ZoomRoutes>{(l) => <Routes location={l}>
         <Route path="/" element={<Home />} />
-        <Route path="/app" element={<Need><Try /></Need>} />
-        <Route path="/result/:id" element={<Need><ResultPage /></Need>} />
-        <Route path="/saved" element={<Need><Saved /></Need>} />
+        <Route path="/storm" element={<Storm />} />
+        <Route path="/app" element={<Try />} />
+        <Route path="/result/:id" element={<ResultPage />} />
+        <Route path="/saved" element={<Saved />} />
         <Route path="/how" element={<How />} />
         <Route path="/login" element={<Login />} />
         <Route path="/qr" element={<QrPage />} />

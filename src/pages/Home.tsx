@@ -1,7 +1,7 @@
 import type React from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../components/Icon';
-import { DropTitle, RainSound } from '../components/HeroRain';
+import { RainSound } from '../components/HeroRain';
 import LensHero from '../components/LensHero';
 import { DRONE_CLIPS } from '../lib/droneClips';
 import { useScrollProgress } from '../lib/motion';
@@ -44,13 +44,15 @@ function HeroStory() {
       <div className="hstory-tint" />
       <div className="container hero-in hstory-text" style={{ opacity: 1 - textOut, transform: `translateY(${-textOut * 60}px)`, pointerEvents: textOut > 0.6 ? 'none' : undefined }}>
         <span className="simtag"><i />{L('Simulation · sample data', 'सिमुलेशन · नमूना डेटा')}</span>
-        <DropTitle className="hero-title" text={CONFIG.taglineHi} />
-        <p className="hero-en">{CONFIG.tagline}</p>
-        <p className="hero-sub">{L(CONFIG.heroSub, CONFIG.heroSubHi)}</p>
+        <h1 className="lux-title" aria-label={CONFIG.taglineHi}>
+          <span className="lux-serif" aria-hidden="true">{'Jab baarish aaye,'.split(' ').map((w, i) => <span key={i} style={{ animationDelay: `${0.2 + i * 0.12}s` }}>{w}&nbsp;</span>)}</span>
+          <span className="lux-sans" aria-hidden="true">{'Jabalpur tayyar rahe.'.split(' ').map((w, i) => <span key={i} style={{ animationDelay: `${0.6 + i * 0.12}s` }}>{w}&nbsp;</span>)}</span>
+        </h1>
+        <p className="lux-en">{CONFIG.tagline}</p>
+        <p className="lux-sub">{L('Make it rain on a model neighbourhood, clear a blocked drain, and see where the water really goes.', 'मॉडल मोहल्ले पर बारिश कराइए, बंद नाली साफ़ कीजिए, और देखिए पानी आखिर जाता कहाँ है।')}</p>
         <div className="row">
           <Link className="btn lg" to="/storm?demo=1"><Icon n="play" s={16} />{L('Start the storm', 'बारिश शुरू करें')}</Link>
           <Link className="btn lg ghost-dark" to="/river">{L('Follow the Water', 'पानी के पीछे चलें')}<Icon n="arrow" s={16} /></Link>
-          <RainSound />
         </div>
       </div>
       <div className="container hstory-cards" aria-hidden={p < 0.3}>
@@ -61,6 +63,7 @@ function HeroStory() {
             <a className="scard-credit" href={ph.credit.href} target="_blank" rel="noreferrer">{ph.credit.text}</a>
           </article>; })}
       </div>
+      <div className="hstory-sound"><RainSound /></div>
       <div className="hstory-hint" style={{ opacity: 1 - clamp(p / 0.1) }}><span />{L('Scroll', 'नीचे स्क्रॉल करें')}</div>
     </div>
   </section>;

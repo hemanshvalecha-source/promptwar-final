@@ -74,7 +74,7 @@ export default function Storm() {
               <title>{d.blocked ? L(`Blocked: ${d.why?.en}`, `बंद: ${d.why?.hi}`) : L('Drain is clear', 'नाली साफ़ है')}</title>
             </g>)}
           </svg>
-          <Rain intensity={rainNow} />
+          <Rain intensity={rainNow} color="rgba(30, 64, 110, .38)" />
         </div>
         <div className="board-tools">
           <button className="btn sm ghost" onClick={() => setTilt(!tilt)}>{tilt ? L('Flat map', 'सपाट नक्शा') : L('3D view', '3D दृश्य')}</button>
