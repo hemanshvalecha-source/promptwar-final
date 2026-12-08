@@ -411,3 +411,11 @@ body { background: linear-gradient(180deg, #FBF6EC, #F6EEDD) fixed }
 .jmap { height: 320px; border-radius: 14px; border: 1px solid var(--line); z-index: 0 } .leaflet-container { font: inherit }
 .jmk { width: 18px; height: 18px; border-radius: 50%; background: var(--c); border: 3px solid #fff; box-shadow: 0 2px 8px rgb(0 0 0 / .35) } .jmk.big { width: 26px; height: 26px; animation: jpulse 1.6s infinite }
 @keyframes jpulse { 50% { box-shadow: 0 0 0 10px rgb(220 38 38 / .2) } }
+.case { border-left: 6px solid #6B7280; padding: 14px 16px } .case.new { box-shadow: 0 0 0 2px #FCD34D } .newpill { background: #FCD34D; color: #78350F; font-weight: 800 }
+.case-body { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 12px } .case-img { width: 160px; border-radius: 10px; float: right; margin-left: 12px }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; clear: both } .grid4 .field input, .grid4 .field select { min-height: 40px; padding: 6px 10px }
+.timeline-list { margin: 12px 0 0; padding-left: 18px; font-size: .86rem; border-left: 2px solid var(--line) } .timeline-list li { margin-bottom: 8px }
+.notice { background: #FFF7E6; border: 1px solid #F5C56B; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-weight: 600 }
+.stats5 { grid-template-columns: repeat(5, 1fr) } .statbtn { text-align: left; font: inherit; cursor: pointer } .statbtn.on { outline: 2px solid var(--primary) }
+@media (max-width: 900px) { .grid4 { grid-template-columns: 1fr 1fr } .stats5 { grid-template-columns: repeat(3, 1fr) } .case-img { float: none; display: block; margin: 0 0 8px } }
+.nbadge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 9px; background: #DC2626; color: #fff; font-size: .7rem; margin-left: 6px; padding: 0 5px } .cstat { margin-top: 8px }
