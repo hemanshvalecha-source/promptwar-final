@@ -374,3 +374,15 @@ table.st { width: 100%; border-collapse: collapse; font-size: .88rem } table.st 
 body { background: linear-gradient(180deg, #FBF6EC, #F6EEDD) fixed }
 @media (max-width: 900px) { .pstrip { grid-template-columns: 1fr 1fr } .pband { height: 400px } .has-band .page { padding-top: 120px } .pband-credit { top: auto; bottom: 120px } }
 @media print { .pband { display: none } .has-band .page-h { color: #000; text-shadow: none } }
+
+/* 3D tilted simulator map with a city → street zoom-in */
+.map3d { perspective: 1300px; perspective-origin: 50% 20%; border-radius: 16px; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, #FBF3E2, #E9DDC4) }
+.map3d .fmap { transition: transform 1.2s var(--ease), box-shadow 1.2s var(--ease); transform-origin: 50% 55% }
+.map3d.on .fmap { transform: rotateX(42deg) rotateZ(-14deg) scale(.8) translateY(2%); box-shadow: 0 60px 60px -30px rgb(60 40 10 / .45); animation: cityzoom 2.2s var(--ease) both }
+@keyframes cityzoom { from { transform: rotateX(62deg) rotateZ(-34deg) scale(.38) translateY(10%); opacity: .3 } to { transform: rotateX(42deg) rotateZ(-14deg) scale(.8) translateY(2%); opacity: 1 } }
+.map3d.on .fmap-bld { filter: drop-shadow(3px -4px 0 #D3C6A9) drop-shadow(3px -4px 0 #C9BB9B) drop-shadow(3px -4px 0 #BFAF8C) drop-shadow(3px -4px 0 #B5A47F) }
+.map3d.on .fmap-label { transform-box: fill-box }
+.fmap-water { animation: shimmer 2.4s ease-in-out infinite; transition: opacity .6s }
+@keyframes shimmer { 50% { filter: brightness(1.25) saturate(1.2) } }
+@media (prefers-reduced-motion: reduce) { .map3d.on .fmap { animation: none } .fmap-water { animation: none } }
+@media print { .map3d.on .fmap { transform: none; animation: none } }

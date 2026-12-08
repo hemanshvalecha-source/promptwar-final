@@ -18,7 +18,7 @@ export const LANDMARKS: Landmark[] = [
 ];
 export interface Pin { id: string; x: number; y: number; label: string; sample?: boolean; active?: boolean }
 
-const depthFill = (d: number) => (d >= 6 ? '#1E3A8A' : d >= FLOOD_THRESHOLD_CM ? '#2563EB' : d > 0.05 ? '#7DD3FC' : 'transparent');
+const depthFill = (d: number) => (d >= 6 ? '#1D4ED8' : d >= FLOOD_THRESHOLD_CM ? '#2563EB' : d > 0.05 ? '#7DD3FC' : 'transparent');
 
 export default function FloodMap({ frame, selected, onSelect, pins = [], onPin, showFlood = true, showPins = true, pickLandmark, compact = false, chosen }: {
   frame?: Frame | null; selected?: StreetId; onSelect?: (s: StreetId) => void; pins?: Pin[]; onPin?: (id: string) => void;
@@ -31,7 +31,7 @@ export default function FloodMap({ frame, selected, onSelect, pins = [], onPin, 
       <linearGradient id="river" x1="0" x2="1"><stop offset="0" stopColor="#5E8F8A" /><stop offset="1" stopColor="#7AA39A" /></linearGradient>
     </defs>
     <rect width="800" height="470" fill="#EFE8D8" />
-    {[[60, 140, 380, 55], [460, 70, 280, 120], [60, 275, 220, 40], [300, 275, 420, 40], [640, 330, 120, 50]].map(([x, y, w, h], i) => <rect key={i} x={x} y={y} width={w} height={h} rx="8" fill="#E2D8C3" />)}
+    {[[60, 140, 380, 55], [460, 70, 280, 120], [60, 275, 220, 40], [300, 275, 420, 40], [640, 330, 120, 50]].map(([x, y, w, h], i) => <rect key={i} className="fmap-bld" x={x} y={y} width={w} height={h} rx="8" fill="#E2D8C3" />)}
     <path d="M0 420 C 160 395, 300 445, 460 418 S 700 400, 800 430 L 800 470 L 0 470 Z" fill="url(#river)" />
     <text x="40" y="455" className="fmap-river">{L('Narmada (schematic)', 'नर्मदा (योजनाबद्ध)')}</text>
     {/* drains → junction → nala (illustrative) */}
@@ -42,7 +42,7 @@ export default function FloodMap({ frame, selected, onSelect, pins = [], onPin, 
       return <g key={s.id} className={`fmap-street ${sel ? 'sel' : ''}`} role={onSelect ? 'button' : undefined} tabIndex={onSelect ? 0 : undefined}
         aria-label={`${L(s.en, s.hi)}: ${d.toFixed(1)} cm`} onClick={() => onSelect?.(s.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect?.(s.id); } }}>
         <rect x={g.x} y={g.y} width={g.w} height={g.h} rx="12" fill="#B9B4A8" />
-        {showFlood && d > 0.05 && <rect x={g.x} y={g.y} width={g.w} height={g.h} rx="12" fill={depthFill(d)} opacity={Math.min(0.9, 0.45 + d / 20)} />}
+        {showFlood && d > 0.05 && <rect className="fmap-water" x={g.x} y={g.y} width={g.w} height={g.h} rx="12" fill={depthFill(d)} opacity={Math.min(0.9, 0.45 + d / 20)} />}
         {showFlood && flooded && <rect x={g.x} y={g.y} width={g.w} height={g.h} rx="12" fill="url(#hatch)" />}
         {sel && <rect x={g.x - 4} y={g.y - 4} width={g.w + 8} height={g.h + 8} rx="15" className="fmap-sel" />}
         <text x={g.x + 14} y={g.y + g.h / 2 + 5} className={`fmap-label ${showFlood && d >= FLOOD_THRESHOLD_CM ? 'light' : ''}`}>{L(s.en, s.hi)}{showFlood && frame ? ` · ${d.toFixed(1)} cm` : ''}</text>
