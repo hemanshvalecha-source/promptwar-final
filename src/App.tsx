@@ -11,6 +11,7 @@ import Compare from './pages/Compare';
 import Admin from './pages/Admin';
 import City from './pages/City';
 import LiveMap from './pages/LiveMap';
+import Narmada from './pages/Narmada';
 import { loadReports } from './lib/reports';
 import Try from './pages/Try';
 import ResultPage from './pages/ResultPage';
@@ -43,6 +44,7 @@ export default function App() {
         <Route path="/admin" element={<Admin />} />
         <Route path="/city" element={<City />} />
         <Route path="/live-map" element={<LiveMap />} />
+        <Route path="/narmada" element={<Narmada />} />
         <Route path="/storm" element={<Navigate to="/simulator?demo=1" replace />} />
         <Route path="/app" element={<Try />} />
         <Route path="/result/:id" element={<ResultPage />} />
