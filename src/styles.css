@@ -405,3 +405,6 @@ body { background: linear-gradient(180deg, #FBF6EC, #F6EEDD) fixed }
 .city-stats b { font-size: 1.4rem } .city-stats .tiny { display: block }
 @media (max-width: 900px) { .city-ctl { grid-template-columns: 1fr 1fr } }
 @media (max-width: 480px) { .city-ctl { grid-template-columns: 1fr } }
+.auth2 { max-width: 520px } .pw { display: flex; gap: 8px } .pw input { flex: 1 }
+.pwbar { display: flex; align-items: center; gap: 10px } .pwbar i { display: block; height: 6px; border-radius: 3px; flex: none; max-width: 70%; transition: width .3s }
+.linkbtn { background: none; border: 0; color: var(--primary); cursor: pointer; text-decoration: underline; padding: 0; justify-self: start; align-self: flex-start }
