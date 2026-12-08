@@ -1,6 +1,6 @@
 // Flood Simulator: run a storm minute by minute on three model streets, scrub the timeline, inspect a hotspot,
 // clear an inlet in the model (one-upgrade token) and follow the water. SIMULATION: synthetic scenario.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import FloodMap, { LANDMARKS, MapLegend } from '../components/FloodMap';
 import Icon from '../components/Icon';
@@ -11,6 +11,7 @@ import { RESOURCES } from '../lib/evidence';
 import { useL } from '../lib/lang';
 import { loadReports, SAMPLES, useReports } from '../lib/reports';
 import { fmt, framesOf, getRuns, runs, UPGRADES, useRuns } from '../lib/runs';
+const SimScene3D = lazy(() => import('../components/SimScene3D'));
 
 const PRESETS = [
   { id: 'light', en: 'Light rain', hi: 'हल्की बारिश', rain: 10, minutes: 20 },
@@ -50,7 +51,9 @@ export default function Simulator() {
       <section className="sim-map card" aria-label={L('Map', 'नक्शा')}>
         {!baseline ? <div className="sim-empty"><p className="lead">{L('No storm yet. Start with the judge demo: 60 mm/hr for 10 minutes.', 'अभी कोई बारिश नहीं। जज डेमो से शुरू करें: 10 मिनट तक 60 mm/घंटा।')}</p>
           <button className="btn lg" onClick={() => start(60, 10)}><Icon n="play" s={16} />{L('Run storm', 'बारिश चलाएँ')}</button></div> : null}
-        <div className={`map3d ${is3d ? 'on' : ''}`}><FloodMap frame={frame} selected={street} onSelect={(s) => runs.street(s)} pins={pins} showFlood={showFlood} showPins={showPins} onPin={() => nav('/report?tab=mine')} /></div>
+        {is3d && baseline ? <Suspense fallback={<div className="sim3 center-col"><span className="spin dark" />{L('Loading 3D streets…', '3D सड़कें लोड हो रही हैं…')}</div>}>
+          <SimScene3D frame={showFlood ? frame : null} streets={run!.scenario.streets} selected={street} onSelect={(s) => runs.street(s)} raining={!!frame && (playing || m < frames.length)} labels={Object.fromEntries(STREETS.map((x) => [x.id, L(x.en, x.hi)])) as Record<StreetId, string>} /></Suspense>
+          : <FloodMap frame={frame} selected={street} onSelect={(s) => runs.street(s)} pins={pins} showFlood={showFlood} showPins={showPins} onPin={() => nav('/report?tab=mine')} />}
         <div className="row between map-foot"><MapLegend /><span className="row tight">
           <label className="tog"><input type="checkbox" checked={is3d} onChange={(e) => setIs3d(e.target.checked)} />{L('3D view', '3D दृश्य')}</label>
           <label className="tog"><input type="checkbox" checked={showFlood} onChange={(e) => setShowFlood(e.target.checked)} />{L('Simulated flooding', 'सिमुलेटेड पानी')}</label>
