@@ -14,7 +14,7 @@ export const PALETTES = {
   environment: { primary: '#15803D', secondary: '#0891B2', accent: '#84CC16', tint: '#F0FDF4', ink: '#0C2414' }, // green / water
   civic:       { primary: '#4F46E5', secondary: '#0D9488', accent: '#22D3EE', tint: '#F5F7FF', ink: '#081426' }, // JanSahayak colours
   monsoon:     { primary: '#0369A1', secondary: '#0891B2', accent: '#38BDF8', tint: '#EFF8FD', ink: '#0B2233' }, // monsoon blue / teal
-  monsoonGreen: { primary: '#15803D', secondary: '#0D9488', accent: '#38BDF8', tint: '#F0FAF3', ink: '#0F2A1D' }, // monsoon green / teal / water blue
+  monsoonGreen: { primary: '#2E7D32', secondary: '#0F766E', accent: '#F59E0B', tint: '#FBF6EC', ink: '#22261C' }, // monsoon green + warm amber on cream
   safety:      { primary: '#BE123C', secondary: '#7C3AED', accent: '#F97316', tint: '#FFF1F2', ink: '#2A0A14' }, // rose / violet
 } as const;
 

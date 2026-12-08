@@ -23,7 +23,7 @@ vec2 cover(vec2 uv){ float sa = uRes.x / uRes.y; vec2 s = sa > uAsp ? vec2(1., u
 void main(){
   vec2 uv = cover(v); vec2 px = 3. / uRes;
   vec3 c = texture2D(uVid, uv).rgb * .4 + (texture2D(uVid, uv + vec2(px.x, 0.)).rgb + texture2D(uVid, uv - vec2(px.x, 0.)).rgb + texture2D(uVid, uv + vec2(0., px.y)).rgb + texture2D(uVid, uv - vec2(0., px.y)).rgb) * .15;
-  c = mix(c, vec3(.86, .92, .9), .08); // light lens fog
+  c *= vec3(1.04, 1.0, .94); // slight warm grade, no haze
   vec4 d = texture2D(uDrops, v);
   if (d.a > .02) {
     vec2 n = (d.rg - .5) * 2.;
