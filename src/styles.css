@@ -386,3 +386,10 @@ body { background: linear-gradient(180deg, #FBF6EC, #F6EEDD) fixed }
 @keyframes shimmer { 50% { filter: brightness(1.25) saturate(1.2) } }
 @media (prefers-reduced-motion: reduce) { .map3d.on .fmap { animation: none } .fmap-water { animation: none } }
 @media print { .map3d.on .fmap { transform: none; animation: none } }
+.roles { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) }
+.role-card { text-align: left; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 6px; border: 1.5px solid var(--line) } .role-card.on { border-color: var(--primary) }
+.stats4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px } .stats4 b { display: block; font: 800 1.8rem var(--f-head) }
+.adm { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 18px; align-items: start }
+.admt { width: 100%; border-collapse: collapse; font-size: .88rem } .admt th, .admt td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top } .admt select { min-height: 38px; padding: 4px 8px }
+.hot { display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 10px; background: var(--tint); margin-top: 8px; text-decoration: none; color: inherit } .hot.bad { background: #FEE2E2; color: #991B1B }
+@media (max-width: 900px) { .adm { grid-template-columns: 1fr } .stats4 { grid-template-columns: 1fr 1fr } }

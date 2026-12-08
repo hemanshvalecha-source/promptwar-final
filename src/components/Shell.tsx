@@ -1,3 +1,4 @@
+import { setRole, useRole } from '../lib/roles';
 import { PhotoBand, bandFor } from './PhotoBand';
 // Nav menu, footer, first-visit guide, toasts, and the zoom page transition.
 import { useEffect, useState, type ReactNode } from 'react';
@@ -15,7 +16,7 @@ export const NAV = [
 export function Logo() { return <Link to="/" className="logo"><span className="logo-mark"><Icon n="sparkle" s={18} /></span>{CONFIG.name}</Link>; }
 
 export function Nav() {
-  const user = useStore((s) => s.user); const lang = useStore((s) => s.lang); const [open, setOpen] = useState(false); const [solid, setSolid] = useState(false); const loc = useLocation();
+  const user = useStore((s) => s.user); const lang = useStore((s) => s.lang); const [open, setOpen] = useState(false); const [solid, setSolid] = useState(false); const loc = useLocation(); const role = useRole();
   useEffect(() => setOpen(false), [loc.pathname]);
   useEffect(() => { const on = () => setSolid(scrollY > 40); on(); addEventListener('scroll', on, { passive: true }); return () => removeEventListener('scroll', on); }, []);
   const over = loc.pathname === '/' && !solid; // transparent over the drone video
@@ -26,8 +27,9 @@ export function Nav() {
       <div className="nav-cta">
         <LangToggle />
         <button className="btn ghost sm" onClick={() => window.dispatchEvent(new Event('open-guide'))} aria-label="How it works"><Icon n="help" s={16} /></button>
-        {user ? <button className="btn ghost sm" onClick={actions.logout} title="Sign out"><Icon n="user" s={16} />{user.name}</button>
-          : <Link className="btn sm" to="/report"><Icon n="plus" s={14} />{lang === 'hi' ? 'सूचना दें' : 'Report'}</Link>}
+        {user ? <>{(role === 'officer' || role === 'admin') && <Link className="btn sm" to="/admin">{lang === 'hi' ? 'डैशबोर्ड' : 'Dashboard'}</Link>}
+          <button className="btn ghost sm" onClick={() => { actions.logout(); setRole(null); }} title={lang === 'hi' ? 'साइन आउट' : 'Sign out'}><Icon n="user" s={16} />{user.name}</button></>
+          : <><Link className="btn ghost sm" to="/login">{lang === 'hi' ? 'साइन इन' : 'Sign in'}</Link><Link className="btn sm" to="/report"><Icon n="plus" s={14} />{lang === 'hi' ? 'सूचना दें' : 'Report'}</Link></>}
         <button className="btn ghost sm burger" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}><Icon n={open ? 'x' : 'menu'} /></button>
       </div>
     </div>

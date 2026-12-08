@@ -10,7 +10,7 @@ export const BANDS: Record<string, Band> = {
   yamuna: { video: 'https://videos.pexels.com/video-files/40051376/17096755_960_540_60fps.mp4', poster: P('40051376', 'yamuna-rivar-40051376'), credit: 'Yash Kumar / Pexels', href: 'https://www.pexels.com/video/aerial-view-of-bridge-over-yamuna-river-40051376/', place: 'Bridge over the Yamuna' },
   city: { video: 'https://videos.pexels.com/video-files/31948241/13612005_960_540_30fps.mp4', poster: P('31948241', 'architecture-building-city-cityscape-31948241'), credit: 'Shantanu Kumar / Pexels', href: 'https://www.pexels.com/video/aerial-view-of-urban-landscape-in-new-delhi-31948241/', place: 'Dense city blocks, New Delhi' },
 };
-const ROUTE: Record<string, keyof typeof BANDS> = { '/report': 'city', '/simulator': 'kerala', '/river': 'river', '/compare': 'yamuna', '/app': 'kerala', '/how': 'river' };
+const ROUTE: Record<string, keyof typeof BANDS> = { '/report': 'city', '/simulator': 'kerala', '/river': 'river', '/compare': 'yamuna', '/app': 'kerala', '/how': 'river', '/login': 'city', '/admin': 'yamuna' };
 export const bandFor = (path: string) => { const k = ROUTE[path]; return k ? BANDS[k] : null; };
 
 export function PhotoBand({ b }: { b: Band }) {
