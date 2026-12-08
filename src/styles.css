@@ -183,3 +183,10 @@ p { margin: 0 0 1em } a { color: inherit } img { max-width: 100%; display: block
   .scard { display: grid; grid-template-columns: 110px 1fr } .scard-img { aspect-ratio: auto; height: 100% } .scard-body { padding: 12px 14px 22px } .scard-body h3 { font-size: 1rem } .scard-body p { font-size: .85rem }
   .hstory-tint { background: linear-gradient(180deg, rgb(240 250 243 / .86), rgb(240 250 243 / .66) 60%, rgb(240 250 243 / .95)) }
 }
+.hero-rain { z-index: 1 }
+.lightning { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(80% 60% at 70% 10%, rgb(255 255 255 / .9), rgb(255 255 255 / .2) 60%, transparent) }
+.lightning.go { animation: flash 1.1s ease-out } @keyframes flash { 0% { opacity: 0 } 6% { opacity: .75 } 12% { opacity: .1 } 18% { opacity: .55 } 100% { opacity: 0 } }
+.hstory-media .drone video { animation: sway 14s ease-in-out infinite alternate } @keyframes sway { to { transform: scale(1.06) translateX(-1.5%) } }
+.drop-title span { display: inline-block; animation: dropIn .9s cubic-bezier(.3, 1.5, .5, 1) backwards } .hero-in > .drop-title { animation: none }
+@keyframes dropIn { from { opacity: 0; transform: translateY(-60px) scaleY(1.25); filter: blur(6px) } 60% { opacity: 1; filter: none } }
+.btn.sound.on { background: var(--primary); color: #fff; border-color: transparent }

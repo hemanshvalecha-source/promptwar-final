@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { DroneVideo } from '../components/DroneHero';
 import Icon from '../components/Icon';
-import Rain from '../components/Rain';
+import { DropTitle, HeroRain, RainSound } from '../components/HeroRain';
 import { DRONE_CLIPS } from '../lib/droneClips';
 import { useScrollProgress } from '../lib/motion';
 import { useL } from '../lib/lang';
@@ -38,15 +38,16 @@ function HeroStory() {
         <DroneVideo clip={hero} />
       </div>
       <div className="hstory-tint" />
-      <Rain intensity={38} color="rgba(13, 110, 90, .26)" className="soft" />
+      <HeroRain />
       <div className="container hero-in hstory-text" style={{ opacity: 1 - textOut, transform: `translateY(${-textOut * 60}px)`, pointerEvents: textOut > 0.6 ? 'none' : undefined }}>
         <span className="simtag"><i />{L('Simulation · sample data', 'सिमुलेशन · नमूना डेटा')}</span>
-        <h1 className="hero-title">{CONFIG.taglineHi}</h1>
+        <DropTitle className="hero-title" text={CONFIG.taglineHi} />
         <p className="hero-en">{CONFIG.tagline}</p>
         <p className="hero-sub">{L(CONFIG.heroSub, CONFIG.heroSubHi)}</p>
         <div className="row">
           <Link className="btn lg" to="/storm?demo=1"><Icon n="play" s={16} />{L('Start the storm', 'बारिश शुरू करें')}</Link>
           <Link className="btn lg ghost-dark" to="/river">{L('Follow the Water', 'पानी के पीछे चलें')}<Icon n="arrow" s={16} /></Link>
+          <RainSound />
         </div>
       </div>
       <div className="container hstory-cards" aria-hidden={p < 0.3}>
