@@ -8,14 +8,15 @@ export interface CityPin { id: string; x: number; y: number; color: string; heig
 export interface CityStreet { x: number; y: number; w: number; h: number; depth: number; name: string }
 const W = (x: number) => x / 10 - 40, Z = (y: number) => y / 10 - 23.5;
 
-export default function CityScene({ streets, pins }: { streets: CityStreet[]; pins: CityPin[] }) {
+let flown = false; const saved = { pos: new THREE.Vector3(-40, 38, 45), target: new THREE.Vector3() };
+export default function CityScene({ streets, pins, bypass = 0, green = false }: { streets: CityStreet[]; pins: CityPin[]; bypass?: number; green?: boolean }) {
   const host = useRef<HTMLDivElement>(null); const labels = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = host.current!; const w = el.clientWidth, h = el.clientHeight;
     const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(w, h); r.shadowMap.enabled = true; el.appendChild(r.domElement);
-    const sc = new THREE.Scene(); sc.background = new THREE.Color('#F3E7CF'); sc.fog = new THREE.Fog('#F3E7CF', 70, 140);
+    const sc = new THREE.Scene(); sc.background = new THREE.Color('#F3E7CF'); sc.fog = new THREE.Fog('#F3E7CF', 110, 230);
     const cam = new THREE.PerspectiveCamera(42, w / h, 0.1, 400); cam.position.set(-120, 140, 140);
-    const ctl = new OrbitControls(cam, r.domElement); ctl.enableDamping = true; ctl.maxPolarAngle = 1.35; ctl.minDistance = 25; ctl.maxDistance = 120; ctl.target.set(0, 0, 0); ctl.autoRotate = true; ctl.autoRotateSpeed = 0.6;
+    const ctl = new OrbitControls(cam, r.domElement); ctl.enableDamping = true; ctl.maxPolarAngle = 1.35; ctl.minDistance = 25; ctl.maxDistance = 120; ctl.target.set(0, 0, 0); ctl.autoRotate = !flown; if (flown) { cam.position.copy(saved.pos); ctl.target.copy(saved.target); } ctl.autoRotateSpeed = 0.6;
     sc.add(new THREE.HemisphereLight('#fff6e0', '#8a7a5a', 1.1)); const sun = new THREE.DirectionalLight('#ffd9a0', 1.6); sun.position.set(-30, 50, 20); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
     Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60 }); sc.add(sun);
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 90), new THREE.MeshStandardMaterial({ color: '#D9CFB4' })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; sc.add(ground);
@@ -40,6 +41,14 @@ export default function CityScene({ streets, pins }: { streets: CityStreet[]; pi
       b.position.set(x, hh / 2, z); b.castShadow = true; b.receiveShadow = true; sc.add(b); }
     // trees on the river bank
     for (let i = 0; i < 40; i++) { const t = new THREE.Mesh(new THREE.SphereGeometry(.9 + rnd() * .6, 8, 6), new THREE.MeshStandardMaterial({ color: '#5E8C4A' })); t.position.set(-55 + rnd() * 110, 1.2, Z(395) + rnd() * 3); t.castShadow = true; sc.add(t); }
+    // outfall into the river: brown plume sized by untreated bypass, teal pipe to treatment
+    const out = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, 10, 12), new THREE.MeshStandardMaterial({ color: '#6B7280' })); out.rotation.x = Math.PI / 2; out.position.set(W(700), .6, Z(400)); sc.add(out);
+    let plume: THREE.Mesh | null = null;
+    if (bypass > 0) { plume = new THREE.Mesh(new THREE.CircleGeometry(2 + bypass * 9, 40), new THREE.MeshStandardMaterial({ color: '#8B6B3E', transparent: true, opacity: .75 })); plume.rotation.x = -Math.PI / 2; plume.position.set(W(700), .12, Z(445)); sc.add(plume); }
+    const plant = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 1.6, 24), new THREE.MeshStandardMaterial({ color: '#0F766E' })); plant.position.set(W(770), .8, Z(330)); plant.castShadow = true; sc.add(plant);
+    if (green) { for (let i = 0; i < 30; i++) { const t = new THREE.Mesh(new THREE.ConeGeometry(.8, 2.4, 7), new THREE.MeshStandardMaterial({ color: '#3F7D3A' })); const st = streets[i % streets.length];
+        t.position.set(W(st.x) + (i / streets.length % 1 + rnd()) * st.w / 10, 1.4, Z(st.y) - 1.4 - rnd()); t.castShadow = true; sc.add(t); }
+      const pond = new THREE.Mesh(new THREE.CircleGeometry(4, 32), new THREE.MeshStandardMaterial({ color: '#3B82F6', transparent: true, opacity: .8 })); pond.rotation.x = -Math.PI / 2; pond.position.set(W(250), .15, Z(200)); sc.add(pond); }
     // pins
     const pinObjs = pins.map((p) => { const g = new THREE.Group(); const mat = new THREE.MeshStandardMaterial({ color: p.color, emissive: p.color, emissiveIntensity: .35 });
       const stem = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, p.height, 8), mat); stem.position.y = p.height / 2; g.add(stem);
@@ -49,16 +58,16 @@ export default function CityScene({ streets, pins }: { streets: CityStreet[]; pi
     const lab = labels.current!; lab.innerHTML = ''; const tags = pins.map((p) => { const d = document.createElement('div'); d.className = 'city-tag'; d.style.borderColor = p.color; d.textContent = p.label; lab.appendChild(d); return d; });
     let raf = 0; const t0 = performance.now(); const v = new THREE.Vector3();
     const loop = () => { const t = (performance.now() - t0) / 1000;
-      if (t < 3) { const k = 1 - Math.pow(1 - t / 3, 3); cam.position.set(-120 + 70 * k, 140 - 95 * k, 140 - 85 * k); }
-      waters.forEach((m, i) => { m.scale.y = 0.85 + 0.15 * Math.sin(t * 2 + i); });
+      if (!flown && t < 3) { const k = 1 - Math.pow(1 - t / 3, 3); cam.position.set(-120 + 80 * k, 140 - 102 * k, 140 - 95 * k); }
+      waters.forEach((m, i) => { m.scale.y = 0.85 + 0.15 * Math.sin(t * 2 + i); }); if (plume) { const k = 1 + .06 * Math.sin(t * 1.5); plume.scale.set(k, k, k); }
       pinObjs.forEach(({ head, ring }, i) => { head.position.y = pins[i].height + .8 + Math.sin(t * 3 + i) * .3; const s = 1 + ((t * .8 + i * .3) % 1) * 1.5; ring.scale.set(s, s, s); (ring.material as THREE.MeshBasicMaterial).opacity = .6 * (1 - ((t * .8 + i * .3) % 1)); });
       ctl.update(); r.render(sc, cam);
       pinObjs.forEach(({ g, p }, i) => { v.set(g.position.x, p.height + 3, g.position.z).project(cam); const vis = v.z < 1; tags[i].style.transform = `translate(-50%,-100%) translate(${(v.x * .5 + .5) * el.clientWidth}px,${(-v.y * .5 + .5) * el.clientHeight}px)`; tags[i].style.display = vis ? '' : 'none'; });
-      raf = requestAnimationFrame(loop); };
+      if (t >= 3) flown = true; raf = requestAnimationFrame(loop); };
     loop();
     const stop = () => { ctl.autoRotate = false; }; r.domElement.addEventListener('pointerdown', stop);
     const onR = () => { const W2 = el.clientWidth, H2 = el.clientHeight; r.setSize(W2, H2); cam.aspect = W2 / H2; cam.updateProjectionMatrix(); }; addEventListener('resize', onR);
-    return () => { cancelAnimationFrame(raf); removeEventListener('resize', onR); ctl.dispose(); r.dispose(); sc.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); }); el.removeChild(r.domElement); };
-  }, [streets, pins]);
+    return () => { saved.pos.copy(cam.position); saved.target.copy(ctl.target); flown = true; cancelAnimationFrame(raf); removeEventListener('resize', onR); ctl.dispose(); r.dispose(); sc.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); }); el.removeChild(r.domElement); };
+  }, [streets, pins, bypass, green]);
   return <div className="city3d" ref={host}><div className="city-labels" ref={labels} /></div>;
 }

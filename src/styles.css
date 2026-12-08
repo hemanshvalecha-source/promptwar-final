@@ -401,3 +401,7 @@ body { background: linear-gradient(180deg, #FBF6EC, #F6EEDD) fixed }
 .gmap { padding: 0; overflow: hidden } .gmap iframe { display: block; width: 100%; height: min(70vh, 640px); border: 0 }
 .nav-links a { font-size: .84rem } .nav-in { gap: 10px }
 @media (max-width: 1280px) { .nav-links a { font-size: .78rem; padding-left: 5px !important; padding-right: 5px !important } .logo { font-size: 1rem } }
+.city-ctl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px } .city-ctl .token { display: flex; flex-direction: column; gap: 4px }
+.city-stats b { font-size: 1.4rem } .city-stats .tiny { display: block }
+@media (max-width: 900px) { .city-ctl { grid-template-columns: 1fr 1fr } }
+@media (max-width: 480px) { .city-ctl { grid-template-columns: 1fr } }
