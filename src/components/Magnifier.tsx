@@ -26,12 +26,12 @@ export default function Magnifier() {
       if (!t) return hide();
       // climb from tiny inline bits to the block that holds the line, so the clone has context
       const block = t.closest('h1,h2,h3,h4,p,li,td,th,label,button,a,.pill,.eyebrow,summary') || t;
-      const r = block.getBoundingClientRect(); if (r.width > 900 || r.height > 400) return hide();
+      const r = block.getBoundingClientRect(); if (r.width > 1400 || r.height > 520) return hide();
       if (block !== cur) { cur = block; const cs = getComputedStyle(block); const c = block.cloneNode(true) as HTMLElement;
         c.removeAttribute('id'); c.style.cssText = `margin:0;width:${r.width}px;font:${cs.font};color:${cs.color};letter-spacing:${cs.letterSpacing};text-align:${cs.textAlign};text-transform:${cs.textTransform};white-space:${cs.whiteSpace};padding:${cs.padding};`;
         c.classList.remove('ar', 'in'); I.innerHTML = ''; I.appendChild(c);
-        let bg = 'transparent', n: Element | null = block; while (n && (bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)')) { bg = getComputedStyle(n).backgroundColor; n = n.parentElement; }
-        L.style.background = bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent' ? '#FBF6EC' : bg; }
+        c.style.textShadow = cs.textShadow !== 'none' ? cs.textShadow : '';
+      }
       I.style.transform = `translate(${R - (mx - r.left) * S}px, ${R - (my - r.top) * S}px) scale(${S})`;
       L.style.transform = `translate(${mx - R}px, ${my - R}px)`; L.style.opacity = '1'; };
     const move = (e: PointerEvent) => { if (e.pointerType !== 'mouse') return; mx = e.clientX; my = e.clientY; if (!raf) raf = requestAnimationFrame(paint); };
