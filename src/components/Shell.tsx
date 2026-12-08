@@ -1,3 +1,4 @@
+import { PhotoBand, bandFor } from './PhotoBand';
 // Nav menu, footer, first-visit guide, toasts, and the zoom page transition.
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, type Location } from 'react-router-dom';
@@ -74,5 +75,6 @@ export function ZoomRoutes({ children }: { children: (loc: Location) => ReactNod
     const t = setTimeout(() => { setShown(loc); setPhase('in'); scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); }, OUT_MS);
     return () => clearTimeout(t);
   }, [loc]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <div key={shown.pathname} className={`zpage ${phase}`}>{children(shown)}</div>;
+  const band = bandFor(shown.pathname);
+  return <div key={shown.pathname} className={`zpage ${phase}${band ? ' has-band' : ''}`}>{band && <PhotoBand b={band} />}{children(shown)}</div>;
 }
