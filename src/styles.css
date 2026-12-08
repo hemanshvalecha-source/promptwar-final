@@ -424,3 +424,22 @@ body { background: linear-gradient(180deg, #FBF6EC, #F6EEDD) fixed }
 .sim3-tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden }
 .sim3-tag { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; white-space: nowrap; font: 700 .76rem var(--f-body); background: rgb(255 255 255 / .94); color: #1f2937; border: 0; border-left: 4px solid #38BDF8; padding: 4px 9px; border-radius: 7px; box-shadow: 0 6px 16px -8px rgb(0 0 0 / .45) }
 .sim3-tag.bad { border-left-color: #DC2626 } .sim3-tag.sel { outline: 2px solid var(--accent) }
+/* Save the Narmada */
+.nm-hero { position: relative; min-height: 92vh; display: flex; align-items: flex-end; overflow: hidden; color: #FFF8EC; padding: 140px 0 80px }
+.nm-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: kb 26s ease-in-out infinite alternate }
+.nm-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(20 14 4 / .35), rgb(40 26 8 / .25) 40%, rgb(20 14 4 / .78)), linear-gradient(90deg, rgb(40 26 8 / .55), transparent 70%) }
+.nm-hero-in { position: relative; z-index: 1 } .nm-hero .eyebrow { color: #FCD34D } .nm-hero .lead { color: rgb(255 248 236 / .92); max-width: 60ch }
+.nm-title { font: 800 clamp(2.6rem, 7vw, 5.6rem)/1.02 var(--f-head); letter-spacing: -.03em; margin: 8px 0 18px; text-shadow: 0 4px 30px rgb(0 0 0 / .4) }
+.nm-title em { font-family: 'Instrument Serif', serif; font-weight: 400; font-style: italic; color: #FDE68A }
+.nm-hero .pband-credit { top: auto; bottom: 16px }
+.nm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 22px }
+.nm-card { display: flex; flex-direction: column; gap: 8px; border-top: 4px solid var(--accent); transition: transform .35s var(--ease), box-shadow .35s var(--ease) } .nm-card:nth-child(3n+2) { border-top-color: #0F766E } .nm-card:nth-child(3n) { border-top-color: #2E7D32 }
+.nm-card.open { box-shadow: 0 30px 60px -30px rgb(15 118 110 / .5) }
+.nm-top { display: flex; justify-content: space-between; align-items: center } .nm-ico { font-size: 2rem; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 16px; background: var(--tint) } .nm-num { font: 800 1.6rem var(--f-head); color: color-mix(in srgb, var(--ink) 18%, transparent) }
+.nm-card h3 { margin: 4px 0 0 } .nm-result { background: #F4F8F6; border-radius: 12px; padding: 12px; animation: stagein .5s var(--ease) both }
+.nm-row { display: flex; justify-content: space-between; gap: 10px; font-size: .88rem; padding: 4px 0; border-bottom: 1px dashed var(--line) } .nm-row b span.ok { color: #15803D } .nm-row b span.warn { color: #B45309 }
+.nm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 30px } .nm-ev { margin-top: 12px; text-decoration: none } .nm-ev p { margin: 6px 0 }
+.nm-link { display: flex; justify-content: space-between; text-decoration: none; font-weight: 600 }
+@media (max-width: 980px) { .nm-grid { grid-template-columns: 1fr 1fr } .nm-two { grid-template-columns: 1fr } }
+@media (max-width: 600px) { .nm-grid { grid-template-columns: 1fr } .nm-hero { min-height: 80vh } }
+.nm-grid { align-items: start }
