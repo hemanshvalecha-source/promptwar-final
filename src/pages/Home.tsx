@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
-import { DroneVideo } from '../components/DroneHero';
 import Icon from '../components/Icon';
-import { DropTitle, HeroRain, RainSound } from '../components/HeroRain';
+import { DropTitle, RainSound } from '../components/HeroRain';
+import LensHero from '../components/LensHero';
 import { DRONE_CLIPS } from '../lib/droneClips';
 import { useScrollProgress } from '../lib/motion';
 import { useL } from '../lib/lang';
@@ -35,10 +35,9 @@ function HeroStory() {
   return <section ref={ref} className="hstory">
     <div className="hstory-sticky">
       <div className="hstory-media" style={{ transform: `scale(${1 + vid * 0.35})`, opacity: 1 - vid * 0.82 }}>
-        <DroneVideo clip={hero} />
+        <LensHero clip={hero} />
       </div>
       <div className="hstory-tint" />
-      <HeroRain />
       <div className="container hero-in hstory-text" style={{ opacity: 1 - textOut, transform: `translateY(${-textOut * 60}px)`, pointerEvents: textOut > 0.6 ? 'none' : undefined }}>
         <span className="simtag"><i />{L('Simulation · sample data', 'सिमुलेशन · नमूना डेटा')}</span>
         <DropTitle className="hero-title" text={CONFIG.taglineHi} />
