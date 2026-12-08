@@ -13,7 +13,7 @@ export const CATEGORIES: { id: Category; en: string; hi: string; desc: string }[
 export interface Report {
   id: string; ref: string; at: number; category: Category; landmark: string; text: string;
   suggestion: { by: 'ai' | 'keyword' | 'none'; category?: Category; score?: number }; thumb?: string;
-  status: 'citizen_unverified'; storage: 'device' | 'session'; sample?: boolean;
+  status: 'citizen_unverified'; storage: 'device' | 'session'; sample?: boolean; geo?: [number, number];
 }
 export const SAMPLES: Report[] = [
   { id: 'sample-1', ref: 'SAMPLE-1', at: Date.parse('2026-07-14T09:20:00+05:30'), category: 'waterlogging', landmark: 'market_chowk', text: 'Sample report: water across the chowk after a heavy shower.', suggestion: { by: 'none' }, status: 'citizen_unverified', storage: 'device', sample: true },
