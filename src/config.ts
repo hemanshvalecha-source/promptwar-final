@@ -13,58 +13,59 @@ export const PALETTES = {
   education:   { primary: '#4F46E5', secondary: '#7C3AED', accent: '#F59E0B', tint: '#F5F3FF', ink: '#14123A' }, // indigo / violet
   environment: { primary: '#15803D', secondary: '#0891B2', accent: '#84CC16', tint: '#F0FDF4', ink: '#0C2414' }, // green / water
   civic:       { primary: '#4F46E5', secondary: '#0D9488', accent: '#22D3EE', tint: '#F5F7FF', ink: '#081426' }, // JanSahayak colours
+  monsoon:     { primary: '#0369A1', secondary: '#0891B2', accent: '#38BDF8', tint: '#EFF8FD', ink: '#0B2233' }, // monsoon blue / teal
+  monsoonGreen: { primary: '#2E7D32', secondary: '#0F766E', accent: '#F59E0B', tint: '#FBF6EC', ink: '#22261C' }, // monsoon green + warm amber on cream
   safety:      { primary: '#BE123C', secondary: '#7C3AED', accent: '#F97316', tint: '#FFF1F2', ink: '#2A0A14' }, // rose / violet
 } as const;
 
 export const CONFIG = {
   // 1. Name + hero line ---------------------------------------------------------------------------
-  name: 'AppName',
-  tagline: 'One sharp promise in under ten words.',
-  heroSub: 'Describe your situation by voice or text, in Hindi or English. Get a clear answer, three practical steps and real links to act on.',
-  city: 'Jabalpur',                       // used in copy only; change or leave empty
+  name: 'Monsoon Shield',
+  tagline: 'When the rain comes, Jabalpur stays ready.',
+  taglineHi: 'Jab baarish aaye, Jabalpur tayyar rahe.',
+  heroSub: 'Turn up the rain on a model neighbourhood, see which streets flood, clear a blocked drain and replay the storm. Then follow the water all the way to the Narmada.',
+  heroSubHi: 'एक मॉडल मोहल्ले पर बारिश बढ़ाइए, देखिए कौन सी सड़कें डूबती हैं, बंद नाली साफ़ कीजिए और वही बारिश दोबारा चलाइए। फिर पानी के पीछे नर्मदा तक चलिए।',
+  city: 'Jabalpur',
 
   // 2. Colours + drone video ----------------------------------------------------------------------
-  palette: 'health' as keyof typeof PALETTES,
-  /** A topic key (agriculture, healthcare, education, water, environment, traffic, waste, energy, disaster,
-   *  rural, safety, tourism) or any text: clipFor() keyword-matches it. 0 or 1 picks the alternate shot. */
-  droneTopic: 'healthcare' as DroneTopic | string,
-  droneAlt: 0 as 0 | 1,
+  palette: 'monsoonGreen' as keyof typeof PALETTES,
+  droneTopic: 'water' as DroneTopic | string,
+  droneAlt: 1 as 0 | 1, // Kerala flooded fields in monsoon (OvO Films / Pexels)
 
   // 3. The AI's job (sent to Gemini as the system prompt; keep the JSON shape in api/ai.ts) --------
-  aiRole: 'You are a friendly, practical assistant for people in India. Explain simply. Never invent phone numbers, laws, prices or statistics.',
-  inputLabel: 'What do you need help with?',
-  inputPlaceholder: 'Type or speak your situation in Hindi or English…',
-  /** One-tap sample inputs for the Live demo (write realistic questions for the topic). */
+  aiRole: 'You are Monsoon Shield, a calm monsoon-safety helper for residents of Jabalpur, Madhya Pradesh. Give practical advice about waterlogging, open drains, flooded roads and staying safe in heavy rain. For danger to life, tell people to call 112. Point to IMD and NDMA Sachet for official warnings. Never invent phone numbers, rainfall figures, place names or statistics.',
+  inputLabel: 'Ask about rain, flooding or drains',
+  inputPlaceholder: 'e.g. Water is entering my lane, what should I do first?',
   samples: [
-    'Replace with sample question 1 for the topic',
-    'Replace with sample question 2 for the topic',
-    'Replace with sample question 3 for the topic',
+    'Water is knee-deep on my street. Is it safe to ride my scooter through it?',
+    'The drain outside my house is blocked with plastic. Who do I tell?',
+    'Heavy rain is forecast tonight. How do I prepare my home?',
   ],
 
-  // 4. First-visit guide + How it works (also used on the home page) -------------------------------
+  // 4. First-visit guide + How it works ----------------------------------------------------------
   steps: [
-    { title: 'Tell us', text: 'Type or speak your situation in Hindi or English.' },
-    { title: 'Understand', text: 'AI reads it and explains what is going on in plain words.' },
-    { title: 'Act', text: 'Get three clear steps and real links you can open right now.' },
-    { title: 'Share', text: 'Listen to it, download a PDF or send it on WhatsApp.' },
+    { title: 'Report a hazard', text: 'Seen waterlogging or a blocked drain? File it in under a minute, by typing or speaking. No sign-up.', hi: { title: 'खतरे की सूचना दें', text: 'जलभराव या बंद नाली देखी? एक मिनट में बताइए, लिखकर या बोलकर। कोई साइन-अप नहीं।' } },
+    { title: 'Run a storm', text: 'Run the judge demo storm on three model streets and watch School Lane fill up minute by minute.', hi: { title: 'बारिश चलाएँ', text: 'तीन मॉडल सड़कों पर जज डेमो बारिश चलाइए और स्कूल लेन को मिनट-दर-मिनट भरते देखिए।' } },
+    { title: 'Spend one upgrade', text: 'Clear an inlet or increase treatment diversion, then replay the same rain and compare.', hi: { title: 'एक सुधार चुनें', text: 'इनलेट साफ़ करें या ट्रीटमेंट डायवर्ज़न बढ़ाएँ, फिर वही बारिश दोबारा चलाकर तुलना करें।' } },
+    { title: 'Follow the water', text: 'Sadak se paani toh nikal gaya… par gaya kahaan? Trace it through Khandari Nala to the Narmada.', hi: { title: 'पानी का रास्ता देखें', text: 'सड़क से पानी तो निकल गया… पर गया कहाँ? खंदारी नाले से नर्मदा तक देखिए।' } },
   ],
 
-  // 5. Home page scroll story (sticky, CSS only). Photos default to the topic drone stills. ---------
+
+  // 5. Home scroll story: city -> street -> river ------------------------------------------------
   story: [
-    { kicker: 'The problem', title: 'Replace with the problem in one line.', text: 'Who faces it, where, and why it matters. Use real, sourced numbers only.' },
-    { kicker: 'Our idea', title: 'Replace with the idea in one line.', text: 'What the app does differently, in one or two sentences.' },
-    { kicker: 'The impact', title: 'Replace with the outcome in one line.', text: 'What changes for the person after using it.' },
+    { kicker: 'Rain', title: 'The sky opens over the city.', text: 'A few hours of heavy monsoon rain on roofs and roads that cannot soak it up.' },
+    { kicker: 'Street', title: 'A blocked drain decides who floods.', text: 'Plastic and silt in one drain can push water into a whole lane of homes.' },
+    { kicker: 'River', title: 'Every drop ends up somewhere.', text: 'Drains empty into nalas, and nalas into the Narmada.' },
   ],
 
-  // 6. Real-world links shown on every result (must be REAL, working sites for the topic). ----------
-  //    `{q}` is replaced with the user's question (URL-encoded) so search links are relevant.
+  // 6. Real-world links (real, working sites) ---------------------------------------------------
   links: [
-    { label: 'Find services near you', note: 'Google Maps search', url: 'https://www.google.com/maps/search/{q}' },
-    { label: 'Government schemes', note: 'myScheme (Govt. of India)', url: 'https://www.myscheme.gov.in/' },
-    { label: 'National portal', note: 'india.gov.in', url: 'https://www.india.gov.in/' },
+    { label: 'Official weather warnings', note: 'India Meteorological Department', url: 'https://mausam.imd.gov.in/' },
+    { label: 'Disaster alerts for your area', note: 'NDMA Sachet', url: 'https://sachet.ndma.gov.in/' },
+    { label: 'Flood safety guidance', note: 'National Disaster Management Authority', url: 'https://ndma.gov.in/' },
   ],
 
-  footerNote: 'Built for PromptWar 2026. Answers are guidance, not professional advice.',
+  footerNote: 'Built for PromptWar 2026, Jabalpur. All flood numbers are simulations for learning, not official forecasts. In an emergency call 112.',
 };
 
 export const THEME = PALETTES[CONFIG.palette];

@@ -8,25 +8,25 @@ import { reduced } from '../lib/motion';
 import { LangToggle } from './Voice';
 
 export const NAV = [
-  { to: '/', label: 'Home' }, { to: '/app', label: 'Try it' }, { to: '/saved', label: 'Saved' }, { to: '/how', label: 'How it works' }, { to: '/qr', label: 'QR' },
+  { to: '/', label: 'Home', hi: 'होम' }, { to: '/report', label: 'Report a Hazard', hi: 'खतरे की सूचना' }, { to: '/simulator', label: 'Flood Simulator', hi: 'बाढ़ सिम्युलेटर' }, { to: '/river', label: 'Follow the Water', hi: 'पानी का रास्ता' }, { to: '/compare', label: 'Compare Runs', hi: 'तुलना' }, { to: '/app', label: 'Ask AI', hi: 'AI से पूछें' },
 ];
 
 export function Logo() { return <Link to="/" className="logo"><span className="logo-mark"><Icon n="sparkle" s={18} /></span>{CONFIG.name}</Link>; }
 
 export function Nav() {
-  const user = useStore((s) => s.user); const [open, setOpen] = useState(false); const [solid, setSolid] = useState(false); const loc = useLocation();
+  const user = useStore((s) => s.user); const lang = useStore((s) => s.lang); const [open, setOpen] = useState(false); const [solid, setSolid] = useState(false); const loc = useLocation();
   useEffect(() => setOpen(false), [loc.pathname]);
   useEffect(() => { const on = () => setSolid(scrollY > 40); on(); addEventListener('scroll', on, { passive: true }); return () => removeEventListener('scroll', on); }, []);
   const over = loc.pathname === '/' && !solid; // transparent over the drone video
   return <header className={`nav ${over ? 'over' : 'solid'} ${open ? 'open' : ''}`}>
     <div className="container nav-in">
       <Logo />
-      <nav className="nav-links" aria-label="Main">{NAV.map((n) => <NavLink key={n.to} to={n.to} end={n.to === '/'}>{n.label}</NavLink>)}</nav>
+      <nav className="nav-links" aria-label="Main">{NAV.map((n) => <NavLink key={n.to} to={n.to} end={n.to === '/'}>{lang === 'hi' ? n.hi : n.label}</NavLink>)}</nav>
       <div className="nav-cta">
         <LangToggle />
         <button className="btn ghost sm" onClick={() => window.dispatchEvent(new Event('open-guide'))} aria-label="How it works"><Icon n="help" s={16} /></button>
         {user ? <button className="btn ghost sm" onClick={actions.logout} title="Sign out"><Icon n="user" s={16} />{user.name}</button>
-          : <Link className="btn sm" to="/login?guest=1&next=%2Fapp%3Fdemo%3D1"><Icon n="play" s={14} />Live demo</Link>}
+          : <Link className="btn sm" to="/report"><Icon n="plus" s={14} />{lang === 'hi' ? 'सूचना दें' : 'Report'}</Link>}
         <button className="btn ghost sm burger" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}><Icon n={open ? 'x' : 'menu'} /></button>
       </div>
     </div>
@@ -36,23 +36,23 @@ export function Nav() {
 export function Footer() {
   return <footer className="footer"><div className="container footer-in">
     <div><Logo /><p className="small muted">{CONFIG.footerNote}</p></div>
-    <nav className="footer-links">{NAV.map((n) => <Link key={n.to} to={n.to}>{n.label}</Link>)}<Link to="/login">Sign in</Link></nav>
+    <nav className="footer-links">{NAV.map((n) => <Link key={n.to} to={n.to}>{n.label}</Link>)}<Link to="/how">How it works</Link><Link to="/qr">QR</Link></nav>
   </div></footer>;
 }
 
 /** First-visit "How it works" walkthrough. Re-open any time with window.dispatchEvent(new Event('open-guide')). */
 export function Guide() {
-  const [open, setOpen] = useState(() => !localStorage.getItem('pwf-guide')); const [i, setI] = useState(0);
+  const [open, setOpen] = useState(() => !localStorage.getItem('ms-guide')); const [i, setI] = useState(0);
   useEffect(() => { const on = () => { setI(0); setOpen(true); }; addEventListener('open-guide', on); return () => removeEventListener('open-guide', on); }, []);
   if (!open) return null;
-  const close = () => { localStorage.setItem('pwf-guide', '1'); setOpen(false); };
-  const s = CONFIG.steps[i]; const last = i === CONFIG.steps.length - 1;
+  const close = () => { localStorage.setItem('ms-guide', '1'); setOpen(false); };
+  const lang = useStore((x) => x.lang); const s0 = CONFIG.steps[i]; const s = lang === 'hi' ? s0.hi : s0; const last = i === CONFIG.steps.length - 1;
   return <div className="modal-bg" onClick={close}><div className="modal" role="dialog" aria-modal="true" aria-labelledby="g-t" onClick={(e) => e.stopPropagation()}>
-    <span className="eyebrow">How it works · {i + 1}/{CONFIG.steps.length}</span>
+    <span className="eyebrow">{lang === 'hi' ? 'कैसे काम करता है' : 'How it works'} · {i + 1}/{CONFIG.steps.length}</span>
     <div key={i} className="guide-step"><span className="guide-num">{i + 1}</span><h3 id="g-t">{s.title}</h3><p>{s.text}</p></div>
     <div className="dots">{CONFIG.steps.map((_, k) => <i key={k} className={k === i ? 'on' : ''} />)}</div>
     <div className="row end"><button className="btn ghost" onClick={close}>Skip</button>
-      {last ? <Link className="btn" to="/login?guest=1&next=%2Fapp%3Fdemo%3D1" onClick={close}><Icon n="play" s={14} />Try the live demo</Link>
+      {last ? <Link className="btn" to="/simulator?demo=1" onClick={close}><Icon n="play" s={14} />{lang === 'hi' ? 'लाइव डेमो चलाएँ' : 'Try the live demo'}</Link>
         : <button className="btn" onClick={() => setI(i + 1)}>Next<Icon n="arrow" s={16} /></button>}
     </div>
   </div></div>;
