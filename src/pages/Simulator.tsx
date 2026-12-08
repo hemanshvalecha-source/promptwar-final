@@ -24,7 +24,7 @@ export default function Simulator() {
   const minute = useRuns((s) => s.minute); const street = useRuns((s) => s.street);
   const run = view === 'alt' && alt ? alt : baseline; const frames = framesOf(run);
   const [rain, setRain] = useState(run?.scenario.rainMmHr ?? 60); const [mins, setMins] = useState(run?.scenario.minutes ?? 10);
-  const [playing, setPlaying] = useState(false); const [showFlood, setShowFlood] = useState(true); const [showPins, setShowPins] = useState(true);
+  const [playing, setPlaying] = useState(false); const [showFlood, setShowFlood] = useState(true); const [showPins, setShowPins] = useState(true); const [is3d, setIs3d] = useState(() => innerWidth > 700);
   const timer = useRef<number>(); const reports = useReports();
   useEffect(() => { loadReports(); }, []);
   useEffect(() => { const f = sp.get('street') as StreetId | null; if (f && STREETS.some((s) => s.id === f)) runs.street(f);
@@ -50,8 +50,9 @@ export default function Simulator() {
       <section className="sim-map card" aria-label={L('Map', 'नक्शा')}>
         {!baseline ? <div className="sim-empty"><p className="lead">{L('No storm yet. Start with the judge demo: 60 mm/hr for 10 minutes.', 'अभी कोई बारिश नहीं। जज डेमो से शुरू करें: 10 मिनट तक 60 mm/घंटा।')}</p>
           <button className="btn lg" onClick={() => start(60, 10)}><Icon n="play" s={16} />{L('Run storm', 'बारिश चलाएँ')}</button></div> : null}
-        <FloodMap frame={frame} selected={street} onSelect={(s) => runs.street(s)} pins={pins} showFlood={showFlood} showPins={showPins} onPin={() => nav('/report?tab=mine')} />
+        <div className={`map3d ${is3d ? 'on' : ''}`}><FloodMap frame={frame} selected={street} onSelect={(s) => runs.street(s)} pins={pins} showFlood={showFlood} showPins={showPins} onPin={() => nav('/report?tab=mine')} /></div>
         <div className="row between map-foot"><MapLegend /><span className="row tight">
+          <label className="tog"><input type="checkbox" checked={is3d} onChange={(e) => setIs3d(e.target.checked)} />{L('3D view', '3D दृश्य')}</label>
           <label className="tog"><input type="checkbox" checked={showFlood} onChange={(e) => setShowFlood(e.target.checked)} />{L('Simulated flooding', 'सिमुलेटेड पानी')}</label>
           <label className="tog"><input type="checkbox" checked={showPins} onChange={(e) => setShowPins(e.target.checked)} />{L('Citizen reports', 'नागरिक रिपोर्ट')}</label></span></div>
         {frame && <div className="timeline-bar">
