@@ -4,7 +4,11 @@ import { Footer, Guide, Nav, Toasts, ZoomRoutes } from './components/Shell';
 import { useAutoMotion } from './lib/motion';
 import { useStore } from './lib/store';
 import Home from './pages/Home';
-import Storm from './pages/Storm';
+import Simulator from './pages/Simulator';
+import ReportPage from './pages/Report';
+import River from './pages/River';
+import Compare from './pages/Compare';
+import { loadReports } from './lib/reports';
 import Try from './pages/Try';
 import ResultPage from './pages/ResultPage';
 import Saved from './pages/Saved';
@@ -22,13 +26,18 @@ export default function App() {
   const loc = useLocation(); const lang = useStore((s) => s.lang);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useAutoMotion(loc.pathname);
+  useEffect(() => { loadReports(); }, []);
   return <>
     <a href="#main" className="skip">Skip to content</a>
     <Nav />
     <main id="main">
       <ZoomRoutes>{(l) => <Routes location={l}>
         <Route path="/" element={<Home />} />
-        <Route path="/storm" element={<Storm />} />
+        <Route path="/report" element={<ReportPage />} />
+        <Route path="/simulator" element={<Simulator />} />
+        <Route path="/river" element={<River />} />
+        <Route path="/compare" element={<Compare />} />
+        <Route path="/storm" element={<Navigate to="/simulator?demo=1" replace />} />
         <Route path="/app" element={<Try />} />
         <Route path="/result/:id" element={<ResultPage />} />
         <Route path="/saved" element={<Saved />} />

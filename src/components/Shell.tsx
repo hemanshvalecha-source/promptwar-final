@@ -8,7 +8,7 @@ import { reduced } from '../lib/motion';
 import { LangToggle } from './Voice';
 
 export const NAV = [
-  { to: '/', label: 'Home', hi: 'होम' }, { to: '/storm', label: 'Storm Lab', hi: 'स्टॉर्म लैब' }, { to: '/river', label: 'Follow the Water', hi: 'पानी के पीछे' }, { to: '/app', label: 'Ask AI', hi: 'AI से पूछें' }, { to: '/how', label: 'How it works', hi: 'कैसे काम करता है' },
+  { to: '/', label: 'Home', hi: 'होम' }, { to: '/report', label: 'Report a Hazard', hi: 'खतरे की सूचना' }, { to: '/simulator', label: 'Flood Simulator', hi: 'बाढ़ सिम्युलेटर' }, { to: '/river', label: 'Follow the Water', hi: 'पानी का रास्ता' }, { to: '/compare', label: 'Compare Runs', hi: 'तुलना' }, { to: '/app', label: 'Ask AI', hi: 'AI से पूछें' },
 ];
 
 export function Logo() { return <Link to="/" className="logo"><span className="logo-mark"><Icon n="sparkle" s={18} /></span>{CONFIG.name}</Link>; }
@@ -26,7 +26,7 @@ export function Nav() {
         <LangToggle />
         <button className="btn ghost sm" onClick={() => window.dispatchEvent(new Event('open-guide'))} aria-label="How it works"><Icon n="help" s={16} /></button>
         {user ? <button className="btn ghost sm" onClick={actions.logout} title="Sign out"><Icon n="user" s={16} />{user.name}</button>
-          : <Link className="btn sm" to="/storm?demo=1"><Icon n="play" s={14} />{lang === 'hi' ? 'लाइव डेमो' : 'Live demo'}</Link>}
+          : <Link className="btn sm" to="/report"><Icon n="plus" s={14} />{lang === 'hi' ? 'सूचना दें' : 'Report'}</Link>}
         <button className="btn ghost sm burger" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}><Icon n={open ? 'x' : 'menu'} /></button>
       </div>
     </div>
@@ -36,7 +36,7 @@ export function Nav() {
 export function Footer() {
   return <footer className="footer"><div className="container footer-in">
     <div><Logo /><p className="small muted">{CONFIG.footerNote}</p></div>
-    <nav className="footer-links">{NAV.map((n) => <Link key={n.to} to={n.to}>{n.label}</Link>)}<Link to="/saved">Saved answers</Link><Link to="/qr">QR</Link></nav>
+    <nav className="footer-links">{NAV.map((n) => <Link key={n.to} to={n.to}>{n.label}</Link>)}<Link to="/how">How it works</Link><Link to="/qr">QR</Link></nav>
   </div></footer>;
 }
 
@@ -52,7 +52,7 @@ export function Guide() {
     <div key={i} className="guide-step"><span className="guide-num">{i + 1}</span><h3 id="g-t">{s.title}</h3><p>{s.text}</p></div>
     <div className="dots">{CONFIG.steps.map((_, k) => <i key={k} className={k === i ? 'on' : ''} />)}</div>
     <div className="row end"><button className="btn ghost" onClick={close}>Skip</button>
-      {last ? <Link className="btn" to="/storm?demo=1" onClick={close}><Icon n="play" s={14} />{lang === 'hi' ? 'लाइव डेमो चलाएँ' : 'Try the live demo'}</Link>
+      {last ? <Link className="btn" to="/simulator?demo=1" onClick={close}><Icon n="play" s={14} />{lang === 'hi' ? 'लाइव डेमो चलाएँ' : 'Try the live demo'}</Link>
         : <button className="btn" onClick={() => setI(i + 1)}>Next<Icon n="arrow" s={16} /></button>}
     </div>
   </div></div>;

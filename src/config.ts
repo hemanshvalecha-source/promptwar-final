@@ -44,11 +44,12 @@ export const CONFIG = {
 
   // 4. First-visit guide + How it works ----------------------------------------------------------
   steps: [
-    { title: 'Make it rain', text: 'Pick how hard and how long it rains on our model neighbourhood.', hi: { title: 'बारिश कराइए', text: 'मॉडल मोहल्ले पर बारिश कितनी तेज़ और कितनी देर, चुनिए।' } },
-    { title: 'Watch the streets', text: 'See which streets go ankle-deep, knee-deep or unsafe, and how many homes are hit.', hi: { title: 'सड़कें देखिए', text: 'देखिए कौन सी सड़क टखने, घुटने या खतरनाक स्तर तक डूबती है।' } },
-    { title: 'Clear a drain, replay', text: 'Tap a blocked drain to clear it and replay the same storm to compare.', hi: { title: 'नाली साफ़ करें, दोबारा चलाएँ', text: 'बंद नाली पर टैप करके साफ़ करें और वही बारिश दोबारा चलाकर तुलना करें।' } },
-    { title: 'Follow the water', text: 'Trace where the street water goes, all the way to the Narmada at Gwarighat.', hi: { title: 'पानी के पीछे चलें', text: 'देखिए सड़क का पानी कहाँ जाता है, ग्वारीघाट पर नर्मदा तक।' } },
+    { title: 'Report a hazard', text: 'Seen waterlogging or a blocked drain? File it in under a minute, by typing or speaking. No sign-up.', hi: { title: 'खतरे की सूचना दें', text: 'जलभराव या बंद नाली देखी? एक मिनट में बताइए, लिखकर या बोलकर। कोई साइन-अप नहीं।' } },
+    { title: 'Run a storm', text: 'Run the judge demo storm on three model streets and watch School Lane fill up minute by minute.', hi: { title: 'बारिश चलाएँ', text: 'तीन मॉडल सड़कों पर जज डेमो बारिश चलाइए और स्कूल लेन को मिनट-दर-मिनट भरते देखिए।' } },
+    { title: 'Spend one upgrade', text: 'Clear an inlet or increase treatment diversion, then replay the same rain and compare.', hi: { title: 'एक सुधार चुनें', text: 'इनलेट साफ़ करें या ट्रीटमेंट डायवर्ज़न बढ़ाएँ, फिर वही बारिश दोबारा चलाकर तुलना करें।' } },
+    { title: 'Follow the water', text: 'Sadak se paani toh nikal gaya… par gaya kahaan? Trace it through Khandari Nala to the Narmada.', hi: { title: 'पानी का रास्ता देखें', text: 'सड़क से पानी तो निकल गया… पर गया कहाँ? खंदारी नाले से नर्मदा तक देखिए।' } },
   ],
+
 
   // 5. Home scroll story: city -> street -> river ------------------------------------------------
   story: [

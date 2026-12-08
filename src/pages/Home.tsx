@@ -7,6 +7,17 @@ import { DRONE_CLIPS } from '../lib/droneClips';
 import { useScrollProgress } from '../lib/motion';
 import { useL } from '../lib/lang';
 import { CONFIG } from '../config';
+import { REFERENCE, applyUpgrade, simulate } from '../lib/engine';
+import { fmt } from '../lib/runs';
+
+/** Real numbers from the same engine: reference storm at minute 10, baseline vs clearing the School Lane inlet. */
+function DrainPreview() {
+  const L = useL(); const b = simulate(REFERENCE)[9]; const a = simulate(applyUpgrade(REFERENCE, 'clear_school'))[9];
+  return <div className="preview card pad"><span className="pill">{L('Sample model run · 60 mm/hr for 10 min', 'नमूना मॉडल रन · 60 mm/घंटा, 10 मिनट')}</span>
+    <div className="grid2"><div><span className="small muted">{L('Clear the School Lane inlet: water left on streets', 'स्कूल लेन इनलेट साफ़: सड़कों पर पानी')}</span><b className="tnum">{fmt(b.ponded)} → {fmt(a.ponded)} L</b></div>
+      <div><span className="small muted">{L('…but mixed flow bypassing treatment', '…पर बिना ट्रीटमेंट मिश्रित पानी')}</span><b className="tnum warn">{fmt(b.cumBypass)} → {fmt(a.cumBypass)} L</b></div></div>
+    <p className="tiny muted">{L('A drier street and a cleaner river are two different outcomes. Try it yourself.', 'सूखी सड़क और साफ़ नदी दो अलग नतीजे हैं। खुद आज़माएँ।')}</p></div>;
+}
 
 import type { DroneClip } from '../components/DroneHero';
 /** Pexels video 30372385 "Aerial View of River in Indian Monsoon" by Nitin Khajotia: drone flies forward along a
@@ -49,10 +60,10 @@ function HeroStory() {
           <span className="lux-sans" aria-hidden="true">{'Jabalpur tayyar rahe.'.split(' ').map((w, i) => <span key={i} style={{ animationDelay: `${0.6 + i * 0.12}s` }}>{w}&nbsp;</span>)}</span>
         </h1>
         <p className="lux-en">{CONFIG.tagline}</p>
-        <p className="lux-sub">{L('Make it rain on a model neighbourhood, clear a blocked drain, and see where the water really goes.', 'मॉडल मोहल्ले पर बारिश कराइए, बंद नाली साफ़ कीजिए, और देखिए पानी आखिर जाता कहाँ है।')}</p>
+        <p className="lux-sub">{L('Where does Jabalpur’s rainwater go? Report a blocked drain, run a model storm, and follow the water to the Narmada.', 'जबलपुर का बारिश का पानी कहाँ जाता है? बंद नाली की सूचना दें, मॉडल बारिश चलाएँ, और पानी के पीछे नर्मदा तक चलें।')}</p>
         <div className="row">
-          <Link className="btn lg" to="/storm?demo=1"><Icon n="play" s={16} />{L('Start the storm', 'बारिश शुरू करें')}</Link>
-          <Link className="btn lg ghost-dark" to="/river">{L('Follow the Water', 'पानी के पीछे चलें')}<Icon n="arrow" s={16} /></Link>
+          <Link className="btn lg" to="/simulator?demo=1"><Icon n="play" s={16} />{L('Run a storm', 'सिमुलेशन चलाएँ')}</Link>
+          <Link className="btn lg ghost-dark" to="/report"><Icon n="plus" s={16} />{L('Report a hazard', 'खतरे की सूचना दें')}</Link>
         </div>
       </div>
       <div className="container hstory-cards" aria-hidden={p < 0.3}>
@@ -85,8 +96,9 @@ export default function Home() {
         <h2>{L('…par gaya kahaan?', '…पर गया कहाँ?')}</h2>
         <p className="lead">{L('When a street drains, the water does not disappear. It travels through nalas toward the Narmada. Monsoon Shield shows both halves of the story: the street that floods, and the river that receives it.',
           'जब सड़क से पानी निकलता है तो वह गायब नहीं होता। वह नालों से होकर नर्मदा की ओर जाता है। मानसून शील्ड दोनों हिस्से दिखाता है: डूबती सड़क, और वह नदी जहाँ पानी पहुँचता है।')}</p>
-        <div className="row"><Link className="btn lg" to="/storm?demo=1"><Icon n="play" s={16} />{L('Start the storm', 'बारिश शुरू करें')}</Link>
-          <Link className="btn lg soft" to="/river">{L('Follow the Water', 'पानी के पीछे चलें')}</Link></div>
+        <DrainPreview />
+        <div className="row"><Link className="btn lg" to="/simulator?demo=1"><Icon n="play" s={16} />{L('Run a storm', 'सिमुलेशन चलाएँ')}</Link>
+          <Link className="btn lg soft" to="/river">{L('Follow the water', 'पानी का रास्ता देखें')}</Link></div>
         <p className="tiny muted">{L('Photo: a river bridge from above (Yamuna, via Pexels), used for illustration.', 'फ़ोटो: ऊपर से नदी का पुल (यमुना, Pexels), केवल उदाहरण के लिए।')}</p>
       </div>
     </div></section>
