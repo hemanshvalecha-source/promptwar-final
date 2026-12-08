@@ -449,3 +449,4 @@ body { background: linear-gradient(180deg, #FBF6EC, #F6EEDD) fixed }
 .mag-glint { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 25%, rgb(255 255 255 / .45), transparent 40%) }
 .magbtn.on { background: color-mix(in srgb, var(--primary) 12%, #fff) }
 @media print { .mag-lens { display: none } }
+.mag-lens { background: rgb(255 255 255 / .06); backdrop-filter: blur(7px) saturate(1.15); -webkit-backdrop-filter: blur(7px) saturate(1.15); border: 2px solid rgb(255 255 255 / .75); box-shadow: 0 0 0 1px rgb(0 0 0 / .18), 0 14px 34px -14px rgb(0 0 0 / .45), inset 0 0 14px rgb(255 255 255 / .18) }
