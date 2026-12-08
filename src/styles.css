@@ -351,3 +351,26 @@ table.st { width: 100%; border-collapse: collapse; font-size: .88rem } table.st 
 .token > span:first-child, .token .pill { display: block; margin-bottom: 4px } .token b { display: block }
 .sim > *, .rep > * { min-width: 0 } .timeline-bar > * { min-width: 0 }
 .tablewrap { overflow-x: auto; max-width: 100% }
+
+/* Photo bands (real footage) behind inner-page titles */
+.zpage.has-band { position: relative }
+.pband { position: absolute; top: 0; left: 0; right: 0; height: 470px; overflow: hidden; z-index: 0; background: #2b2a22 }
+.pband-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: kb 24s ease-in-out infinite alternate }
+@keyframes kb { from { transform: scale(1.04) } to { transform: scale(1.14) translate(-1%, -1%) } }
+.pband-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(28 22 10 / .55) 0%, rgb(60 38 10 / .38) 45%, color-mix(in srgb, var(--bg) 0%, transparent) 62%, var(--bg) 100%), linear-gradient(90deg, rgb(40 26 8 / .55), transparent 70%) }
+.pband-credit { position: absolute; right: 16px; top: 82px; font-size: .72rem; color: rgb(255 255 255 / .85); text-decoration: none; background: rgb(0 0 0 / .3); padding: 3px 8px; border-radius: 6px; z-index: 2 }
+.has-band .page { position: relative; z-index: 1; background: transparent; padding-top: 150px }
+.has-band .page-h { color: #FFF8EC; text-shadow: 0 2px 18px rgb(0 0 0 / .45); margin-bottom: 70px }
+.has-band .page-h .eyebrow { color: #FCD34D } .has-band .page-h .lead, .has-band .page-h .muted { color: rgb(255 248 236 / .9) }
+.has-band .page-h h1 { font-size: clamp(2rem, 4.6vw, 3.4rem) }
+.has-band .container.narrow > .card:first-child { margin-top: 0 }
+/* Home photo strip */
+.pstrip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 22px }
+.pstrip-tile { position: relative; display: block; border-radius: 18px; overflow: hidden; aspect-ratio: 4/5; color: #fff; text-decoration: none; box-shadow: 0 20px 40px -24px rgb(60 40 10 / .6) }
+.pstrip-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease) } .pstrip-tile:hover img { transform: scale(1.08) }
+.pstrip-tile span { position: absolute; inset: auto 0 0 0; padding: 40px 14px 14px; background: linear-gradient(0deg, rgb(30 20 5 / .8), transparent); display: flex; flex-direction: column }
+.pstrip-tile small { opacity: .8; font-size: .72rem }
+.pstrip-tile:nth-child(2) { transform: translateY(24px) } .pstrip-tile:nth-child(4) { transform: translateY(24px) }
+body { background: linear-gradient(180deg, #FBF6EC, #F6EEDD) fixed }
+@media (max-width: 900px) { .pstrip { grid-template-columns: 1fr 1fr } .pband { height: 400px } .has-band .page { padding-top: 120px } .pband-credit { top: auto; bottom: 120px } }
+@media print { .pband { display: none } .has-band .page-h { color: #000; text-shadow: none } }

@@ -1,3 +1,4 @@
+import { PhotoStrip } from '../components/PhotoBand';
 import type React from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../components/Icon';
@@ -84,6 +85,10 @@ export default function Home() {
   const L = useL();
   return <>
     <HeroStory />
+    <section className="section strip-sec"><div className="container wide">
+      <span className="eyebrow">{L('The monsoon, from above', 'ऊपर से मानसून')}</span><h2>{L('Water always finds a way. Our job is to know where it goes.', 'पानी अपना रास्ता बना ही लेता है। हमें बस पता होना चाहिए वह कहाँ जाता है।')}</h2>
+      <PhotoStrip />
+    </div></section>
     <section className="section"><div className="container">
       <span className="eyebrow">{L('How it works', 'कैसे काम करता है')}</span><h2>{L('Four steps, about two minutes.', 'चार कदम, लगभग दो मिनट।')}</h2>
       <div className="grid g4">{CONFIG.steps.map((s0, i) => { const s = L('en', 'hi') === 'hi' ? s0.hi : s0;
