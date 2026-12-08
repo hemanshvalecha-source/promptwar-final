@@ -2,6 +2,7 @@
 // citizen-reported and unverified. Nothing is sent to the municipal corporation.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import JabalpurMap from '../components/JabalpurMap';
 import FloodMap, { LANDMARKS, MapLegend } from '../components/FloodMap';
 import Icon from '../components/Icon';
 import { MicButton } from '../components/Voice';
@@ -10,7 +11,7 @@ import { useL } from '../lib/lang';
 import { CATEGORIES, deleteReport, loadReports, makeThumb, newId, SAMPLES, saveReport, shortRef, storageMode, useReports, type Category, type Report as Rep } from '../lib/reports';
 import { toast, useStore } from '../lib/store';
 
-interface Draft { category: Category | null; landmark: string; text: string; thumb?: string; attempt: string; suggestion: Rep['suggestion'] }
+interface Draft { category: Category | null; landmark: string; geo?: [number, number]; text: string; thumb?: string; attempt: string; suggestion: Rep['suggestion'] }
 const DKEY = 'ms-report-draft';
 const blank = (): Draft => ({ category: null, landmark: '', text: '', attempt: newId(), suggestion: { by: 'none' } });
 
@@ -38,10 +39,12 @@ export default function ReportPage() {
   const onPhoto = async (f?: File) => { setPhotoErr(''); if (!f) return; try { set({ thumb: await makeThumb(f) }); } catch (e: any) {
     setPhotoErr(e.message === 'size' ? L('Photo is over 5 MB. Choose a smaller one.', 'फ़ोटो 5 MB से बड़ी है।') : e.message === 'type' ? L('Please choose a JPG, PNG or WebP image.', 'कृपया JPG, PNG या WebP चुनें।') : L('This photo could not be read. Try another.', 'यह फ़ोटो पढ़ी नहीं जा सकी।')); } };
   const submit = async () => {
-    if (!d.category || !d.landmark || busy) return; setBusy(true);
-    const r = await saveReport({ id: d.attempt, ref: shortRef(d.attempt), at: Date.now(), category: d.category, landmark: d.landmark, text: d.text.trim(), suggestion: d.suggestion, thumb: d.thumb, status: 'citizen_unverified', storage: storageMode() });
+    if (!d.category || !(d.landmark || d.geo) || busy) return; setBusy(true);
+    const r = await saveReport({ id: d.attempt, ref: shortRef(d.attempt), at: Date.now(), category: d.category, landmark: d.landmark, geo: d.geo, text: d.text.trim(), suggestion: d.suggestion, thumb: d.thumb, status: 'citizen_unverified', storage: storageMode() });
     setBusy(false); setDone(r); setD(blank()); setSug(null); sessionStorage.removeItem(DKEY);
   };
+  const place = (r: Rep) => { const l = LANDMARKS.find((x) => x.id === r.landmark); return [l ? L(l.en, l.hi) : '', r.geo ? `${L('Map pin', 'नक्शा पिन')} ${r.geo[0]}, ${r.geo[1]}` : ''].filter(Boolean).join(' · '); };
+  const geoPins = reports.filter((r) => r.geo).map((r) => ({ id: r.id, lat: r.geo![0], lng: r.geo![1], label: `${r.ref} · ${cat(r.category)?.en} · Unverified`, color: '#2563EB' }));
   const pins = [...SAMPLES, ...reports].map((r) => { const l = LANDMARKS.find((x) => x.id === r.landmark); return l ? { id: r.id, x: l.x + (r.sample ? 14 : 0), y: l.y, label: `${r.sample ? 'Sample report' : r.ref} · ${cat(r.category)?.en} · Unverified`, sample: r.sample, active: active === r.id } : null; }).filter(Boolean) as any[];
   const timeOf = (t: number) => new Date(t).toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
 
@@ -60,7 +63,9 @@ export default function ReportPage() {
           <fieldset><legend className="lbl">2. {L('Where?', 'कहाँ?')}</legend>
             <select className="input" value={d.landmark} onChange={(e) => set({ landmark: e.target.value })} aria-label={L('Choose a landmark', 'जगह चुनें')}>
               <option value="">{L('Choose a nearby landmark…', 'पास की जगह चुनें…')}</option>{LANDMARKS.map((l) => <option key={l.id} value={l.id}>{L(l.en, l.hi)}</option>)}</select>
-            <p className="tiny muted">{L('Or tap a landmark circle on the map. A rough location is fine.', 'या नक्शे पर किसी गोले पर टैप करें। अनुमानित जगह काफ़ी है।')}{lm && <> · <b>{L(lm.en, lm.hi)}</b></>}</p></fieldset>
+            <p className="tiny muted">{L('Or tap a landmark circle on the map. A rough location is fine.', 'या नक्शे पर किसी गोले पर टैप करें। अनुमानित जगह काफ़ी है।')}{lm && <> · <b>{L(lm.en, lm.hi)}</b></>}</p>
+            <p className="small" style={{ margin: '10px 0 6px' }}><b>{L('Or pin it on the real Jabalpur map', 'या असली जबलपुर नक्शे पर पिन करें')}</b></p>
+            <JabalpurMap L={L} value={d.geo} onPick={(g) => set({ geo: g })} pins={geoPins} /></fieldset>
           <fieldset><legend className="lbl">3. {L('Describe it (optional)', 'विवरण (वैकल्पिक)')}</legend>
             <textarea className="input" rows={3} value={d.text} maxLength={500} onChange={(e) => { set({ text: e.target.value }); reqId.current++; setSug(null); if (ai === 'loading') setAi('idle'); }} placeholder={L('e.g. Leaves are blocking the drain near the school gate', 'जैसे: स्कूल गेट के पास नाली पत्तों से बंद है')} />
             <div className="row between"><MicButton onText={(t) => set({ text: t })} />
@@ -78,12 +83,12 @@ export default function ReportPage() {
                 <label className="btn ghost sm file"><Icon n="download" s={14} />{L('From gallery', 'गैलरी से')}<input type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} /></label></span>}
             {photoErr && <p className="tiny err">{photoErr}</p>}<p className="tiny muted">{L('Do not go near the hazard for a photo. Location data in the photo is removed.', 'फ़ोटो के लिए खतरे के पास न जाएँ। फ़ोटो की लोकेशन जानकारी हटा दी जाती है।')}</p></fieldset>
           <div className="review"><b>{L('Review', 'जाँच लें')}:</b> {cat(d.category) ? L(cat(d.category)!.en, cat(d.category)!.hi) : <i>{L('choose what happened', 'क्या हुआ चुनें')}</i>} · {lm ? L(lm.en, lm.hi) : <i>{L('choose where', 'जगह चुनें')}</i>}{d.text && <> · “{d.text.slice(0, 80)}”</>}{d.thumb && <> · {L('photo attached', 'फ़ोटो जुड़ी')}</>}</div>
-          <button className="btn lg full" disabled={!d.category || !d.landmark || busy}>{busy ? <span className="spin" /> : <Icon n="check" s={16} />}{L('Submit report', 'रिपोर्ट भेजें')}</button>
+          <button className="btn lg full" disabled={!d.category || !(d.landmark || d.geo) || busy}>{busy ? <span className="spin" /> : <Icon n="check" s={16} />}{L('Submit report', 'रिपोर्ट भेजें')}</button>
         </form>}
 
         {tab === 'new' && done && <div className="card pad receipt" role="status">
           <span className="eyebrow">{L('Saved', 'सेव हुआ')}</span><h2>{done.ref}</h2>
-          <p>{timeOf(done.at)} · {L(cat(done.category)!.en, cat(done.category)!.hi)} · {L(LANDMARKS.find((l) => l.id === done.landmark)!.en, LANDMARKS.find((l) => l.id === done.landmark)!.hi)}</p>
+          <p>{timeOf(done.at)} · {L(cat(done.category)!.en, cat(done.category)!.hi)} · {place(done)}</p>
           <p className="pill">{done.storage === 'device' ? L('Saved on this device', 'इस डिवाइस पर सेव हुआ') : L('Available for this session only', 'केवल इस सत्र के लिए')} · {L('Citizen-reported · Unverified', 'नागरिक रिपोर्ट · असत्यापित')}</p>
           <p className="tiny muted">{L('This prototype does not send reports to Jabalpur Municipal Corporation.', 'यह प्रोटोटाइप रिपोर्ट नगर निगम को नहीं भेजता।')}</p>
           <div className="row"><button className="btn" onClick={() => { setActive(done.id); }}><Icon n="link" s={14} />{L('View pin', 'पिन देखें')}</button>
@@ -94,7 +99,7 @@ export default function ReportPage() {
 
         {tab === 'mine' && <div className="stack">{reports.length === 0 ? <div className="card pad"><p>{L('No reports yet on this device.', 'इस डिवाइस पर अभी कोई रिपोर्ट नहीं।')}</p><button className="btn" onClick={() => setSp({})}>{L('Report a hazard', 'खतरे की सूचना दें')}</button></div>
           : reports.map((r) => <div key={r.id} className={`card pad myrep ${active === r.id ? 'on' : ''}`}>
-            {r.thumb && <img src={r.thumb} alt="" />}<div className="grow"><b>{r.ref}</b> · {L(cat(r.category)!.en, cat(r.category)!.hi)}<br /><span className="small muted">{timeOf(r.at)} · {L(LANDMARKS.find((l) => l.id === r.landmark)?.en || '', LANDMARKS.find((l) => l.id === r.landmark)?.hi || '')}</span>
+            {r.thumb && <img src={r.thumb} alt="" />}<div className="grow"><b>{r.ref}</b> · {L(cat(r.category)!.en, cat(r.category)!.hi)}<br /><span className="small muted">{timeOf(r.at)} · {place(r)}</span>
               {r.text && <p className="small">{r.text}</p>}<span className="tiny pill">{L('Citizen-reported · Unverified', 'नागरिक रिपोर्ट · असत्यापित')}</span></div>
             <div className="stack"><button className="btn sm" onClick={() => setActive(r.id)}>{L('View pin', 'पिन देखें')}</button><button className="btn sm ghost" onClick={() => { deleteReport(r.id); toast(L('Report deleted', 'रिपोर्ट हटाई गई')); }}><Icon n="trash" s={14} />{L('Delete', 'हटाएँ')}</button></div>
           </div>)}</div>}
